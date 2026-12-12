@@ -129,7 +129,7 @@
       position: sticky;
       top: 10px;
       z-index: 60;
-      background: rgba(12, 18, 32, 0.92);
+      background: rgba(12, 18, 32, 0.94);
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
       border: 1px solid rgba(0, 240, 255, 0.38);
@@ -238,10 +238,10 @@
     /* Now Playing Track Box */
     .now-playing-box {
       margin-top: 11px;
-      padding: 8px 12px;
-      border-radius: 12px;
-      background: linear-gradient(90deg, rgba(0, 240, 255, 0.09), rgba(255, 42, 133, 0.09));
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 9px 12px;
+      border-radius: 13px;
+      background: linear-gradient(90deg, rgba(0, 240, 255, 0.11), rgba(255, 42, 133, 0.11));
+      border: 1px solid rgba(0, 240, 255, 0.22);
       display: flex;
       align-items: center;
       gap: 10px;
@@ -251,7 +251,7 @@
       display: flex;
       align-items: flex-end;
       gap: 2.5px;
-      height: 15px;
+      height: 16px;
       width: 18px;
       flex-shrink: 0;
     }
@@ -272,7 +272,7 @@
 
     @keyframes eq {
       0% { height: 3px; }
-      100% { height: 15px; }
+      100% { height: 16px; }
     }
 
     .track-details {
@@ -280,9 +280,18 @@
       min-width: 0;
     }
 
+    .track-label-mini {
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      color: var(--accent-gold);
+      margin-bottom: 1px;
+    }
+
     .track-song {
-      font-size: 13px;
-      font-weight: 700;
+      font-size: 13.5px;
+      font-weight: 800;
       color: #fff;
       white-space: nowrap;
       overflow: hidden;
@@ -290,11 +299,31 @@
     }
 
     .track-artist {
-      font-size: 11.5px;
+      font-size: 12px;
+      font-weight: 600;
       color: var(--accent-cyan);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+
+    .refresh-track-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      color: #e2e8f0;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .refresh-track-btn:active {
+      transform: rotate(180deg);
     }
 
     .player-controls {
@@ -602,9 +631,11 @@
           <span></span><span></span><span></span><span></span>
         </div>
         <div class="track-details">
+          <div class="track-label-mini">ŞU AN ÇALIYOR</div>
           <div id="trackSong" class="track-song">Dinlemek için bir radyo ikonuna dokun</div>
-          <div id="trackArtist" class="track-artist">4K Ultra HD Ses Motoru & Canlı Parça Bilgisi</div>
+          <div id="trackArtist" class="track-artist">Şarkıcı ve şarkı bilgisi canlı çekilir</div>
         </div>
+        <button class="refresh-track-btn" onclick="refreshNowPlaying(true)" title="Şarkı Bilgisini Yenile">↻</button>
       </div>
 
       <div class="volume-row">
@@ -635,40 +666,40 @@
     <div id="radioGrid" class="radio-grid"></div>
   </div>
 
-  <audio id="audioPlayer" preload="none" crossorigin="anonymous"></audio>
+  <audio id="audioPlayer" preload="none"></audio>
 
   <script>
     const STATIONS = [
-      { id: "kralfm", rank: 1, name: "Kral FM", short: "KRAL", sub: "FM", category: "Arabesk & Halk", freq: "92.0 MHz", bg: "linear-gradient(135deg, #e11d48, #881337)", stream: "https://ssldyg.radyotvonline.com/smil/smil:kralfm.smil/playlist.m3u8", fallback: "https://dygedge2.radyotvonline.com/kralfm/playlist.m3u8" },
-      { id: "trtfm", rank: 2, name: "TRT FM", short: "TRT", sub: "FM", category: "Türkçe Pop", freq: "91.4 MHz", bg: "linear-gradient(135deg, #ea580c, #9a3412)", stream: "https://trt.radyotvonline.net/trt_fm.aac", fallback: "https://rd-trtfm.medya.trt.com.tr/master.m3u8" },
-      { id: "powerturk", rank: 3, name: "PowerTürk FM", short: "POWER", sub: "TÜRK", category: "Türkçe Pop", freq: "99.8 MHz", bg: "linear-gradient(135deg, #dc2626, #1e293b)", stream: "https://live.powerapp.com.tr/powerturk/abr/playlist.m3u8", fallback: "https://listen.powerapp.com.tr/powerturk/mpeg/icecast.audio" },
-      { id: "superfm", rank: 4, name: "Süper FM", short: "SÜPER", sub: "FM", category: "Türkçe Pop", freq: "90.8 MHz", bg: "linear-gradient(135deg, #f59e0b, #b45309)", stream: "https://playerservices.streamtheworld.com/api/livestream-redirect/SUPER_FMAAC.aac", fallback: "https://playerservices.streamtheworld.com/api/livestream-redirect/SUPER_FM.mp3" },
-      { id: "radyo7", rank: 5, name: "Radyo 7", short: "RADYO", sub: "7", category: "Arabesk & Halk", freq: "104.6 MHz", bg: "linear-gradient(135deg, #b91c1c, #450a0a)", stream: "https://moondigitaledge.radyotvonline.net/radyo7/playlist.m3u8", fallback: "https://moondigitalmaster.radyotvonline.net/radyo7/playlist.m3u8" },
-      { id: "slowturk", rank: 6, name: "Slow Türk", short: "SLOW", sub: "TÜRK", category: "Slow", freq: "95.3 MHz", bg: "linear-gradient(135deg, #db2777, #831843)", stream: "https://radyo.duhnet.tv/slowturk", fallback: "https://radyo.duhnet.tv/ak_dtvh_slowturk/playlist.m3u8" },
-      { id: "kafaradyo", rank: 7, name: "Kafa Radyo", short: "KAFA", sub: "RADYO", category: "Türkçe Pop", freq: "89.6 MHz", bg: "linear-gradient(135deg, #0284c7, #1e3a8a)", stream: "https://moondigitaledge.radyotvonline.net/kafaradyo/playlist.m3u8", fallback: "https://moondigitalmaster.radyotvonline.net/kafaradyo/playlist.m3u8" },
-      { id: "alemfm", rank: 8, name: "Alem FM", short: "ALEM", sub: "89.2", category: "Türkçe Pop", freq: "89.2 MHz", bg: "linear-gradient(135deg, #f97316, #c2410c)", stream: "https://turkmedya.radyotvonline.net/alemfmaac", fallback: "https://turkmedya.radyotvonline.net/turkmedya/alemfm.stream/playlist.m3u8" },
-      { id: "kralpop", rank: 9, name: "Kral Pop Radyo", short: "KRAL", sub: "POP", category: "Türkçe Pop", freq: "94.7 MHz", bg: "linear-gradient(135deg, #7c3aed, #4c1d95)", stream: "https://ssldyg.radyotvonline.com/smil/smil:kralpop.smil/playlist.m3u8", fallback: "https://dygedge2.radyotvonline.com/kralpop/playlist.m3u8" },
-      { id: "bestfm", rank: 10, name: "Best FM", short: "BEST", sub: "FM", category: "Türkçe Pop", freq: "98.4 MHz", bg: "linear-gradient(135deg, #2563eb, #1d4ed8)", stream: "https://bestfm.turkhosted.com/best/bestfm.stream/playlist.m3u8", fallback: "https://46.20.7.126/bestfmmp3" },
-      { id: "joyturk", rank: 11, name: "JoyTürk", short: "JOY", sub: "TÜRK", category: "Slow", freq: "89.0 MHz", bg: "linear-gradient(135deg, #0d9488, #115e59)", stream: "https://playerservices.streamtheworld.com/api/livestream-redirect/JOY_TURKAAC.aac", fallback: "https://playerservices.streamtheworld.com/api/livestream-redirect/JOY_TURK.mp3" },
-      { id: "showradyo", rank: 12, name: "Show Radyo", short: "SHOW", sub: "RADYO", category: "Türkçe Pop", freq: "89.8 MHz", bg: "linear-gradient(135deg, #e11d48, #4f46e5)", stream: "https://showradyo.radyotvonline.net/showradyoaac", fallback: "https://showradyo.radyotvonline.net/showradyomp3" },
-      { id: "radyod", rank: 13, name: "Radyo D", short: "RADYO", sub: "D", category: "Türkçe Pop", freq: "104.0 MHz", bg: "linear-gradient(135deg, #0284c7, #0369a1)", stream: "https://radyo.duhnet.tv/radyod", fallback: "https://radyo.duhnet.tv/ak_dtvh_radyod/playlist.m3u8" },
-      { id: "powerfm", rank: 14, name: "Power FM", short: "POWER", sub: "FM 100", category: "Yabancı Müzik", freq: "100.0 MHz", bg: "linear-gradient(135deg, #ef4444, #0f172a)", stream: "https://live.powerapp.com.tr/powerfm/abr/playlist.m3u8", fallback: "https://listen.powerapp.com.tr/powerfm/mpeg/icecast.audio" },
-      { id: "metrofm", rank: 15, name: "Metro FM", short: "METRO", sub: "FM", category: "Yabancı Müzik", freq: "97.2 MHz", bg: "linear-gradient(135deg, #06b6d4, #1e3a8a)", stream: "https://playerservices.streamtheworld.com/api/livestream-redirect/METRO_FMAAC.aac", fallback: "https://playerservices.streamtheworld.com/api/livestream-redirect/METRO_FM.mp3" },
-      { id: "radyoseymen", rank: 16, name: "Radyo Seymen", short: "SEYMEN", sub: "FM", category: "Arabesk & Halk", freq: "107.0 MHz", bg: "linear-gradient(135deg, #16a34a, #14532d)", stream: "https://yayin.radyoseymen.com.tr:1070/stream", fallback: "https://yayin.radyoseymen.com.tr:1070/;stream.mp3" },
-      { id: "cnnturk", rank: 17, name: "CNN Türk Radyo", short: "CNN", sub: "TÜRK", category: "Haber & Spor", freq: "92.5 MHz", bg: "linear-gradient(135deg, #dc2626, #7f1d1d)", stream: "https://radyo.duhnet.tv/cnnturk", fallback: "https://radyo.duhnet.tv/ak_dtvh_cnnturk/playlist.m3u8" },
-      { id: "ntvradyo", rank: 18, name: "NTV Radyo", short: "NTV", sub: "RADYO", category: "Haber & Spor", freq: "102.8 MHz", bg: "linear-gradient(135deg, #1e40af, #0f172a)", stream: "https://ssldyg.radyotvonline.com/smil/smil:ntvradyo.smil/playlist.m3u8", fallback: "https://dygedge2.radyotvonline.com/ntvradyo/playlist.m3u8" },
-      { id: "virginradio", rank: 19, name: "Virgin Radio TR", short: "VIRGIN", sub: "RADIO", category: "Yabancı Müzik", freq: "106.2 MHz", bg: "linear-gradient(135deg, #be123c, #18181b)", stream: "https://playerservices.streamtheworld.com/api/livestream-redirect/VIRGIN_RADIOAAC.aac", fallback: "https://playerservices.streamtheworld.com/api/livestream-redirect/VIRGIN_RADIO.mp3" },
-      { id: "number1fm", rank: 20, name: "Number1 FM", short: "NR1", sub: "FM", category: "Yabancı Müzik", freq: "102.4 MHz", bg: "linear-gradient(135deg, #4f46e5, #1e1b4b)", stream: "https://n10101m.mediatriple.net/videoonlylive/mtkgeuihrlfwlive/u_stream_5c9e2f95dcb16_1/playlist.m3u8", fallback: "https://n10101m.mediatriple.net/numberone" },
-      { id: "number1turk", rank: 21, name: "Number1 Türk FM", short: "NR1", sub: "TÜRK", category: "Türkçe Pop", freq: "98.6 MHz", bg: "linear-gradient(135deg, #e11d48, #311042)", stream: "https://n10101m.mediatriple.net/videoonlylive/mtkgeuihrlfwlive/u_stream_5c9e30152a288_1/playlist.m3u8", fallback: "https://n10101m.mediatriple.net/numberoneturk" },
-      { id: "radyoviva", rank: 22, name: "Radyo Viva", short: "RADYO", sub: "VİVA", category: "Türkçe Pop", freq: "90.0 MHz", bg: "linear-gradient(135deg, #059669, #064e3b)", stream: "https://radyoviva.radyotvonline.net/radyovivaaac", fallback: "https://radyoviva.radyotvonline.net/radyovivamp3" },
-      { id: "palnostalji", rank: 23, name: "Pal Nostalji", short: "PAL", sub: "NOSTALJİ", category: "Slow", freq: "99.2 MHz", bg: "linear-gradient(135deg, #d97706, #78350f)", stream: "https://shoutcast.radyogrup.com/1010/stream", fallback: "https://shoutcast.radyogrup.com/1010/;" },
-      { id: "palstation", rank: 24, name: "Pal Station", short: "PAL", sub: "STATION", category: "Yabancı Müzik", freq: "106.0 MHz", bg: "linear-gradient(135deg, #9333ea, #3b0764)", stream: "https://shoutcast.radyogrup.com/1020/stream", fallback: "https://shoutcast.radyogrup.com/1020/;" },
-      { id: "baba", rank: 25, name: "Baba Radyo", short: "BABA", sub: "RADYO", category: "Arabesk & Halk", freq: "105.6 MHz", bg: "linear-gradient(135deg, #991b1b, #1c1917)", stream: "https://babaradyo.turkhosted.com/baba/babaradyo.stream/playlist.m3u8", fallback: "https://37.247.98.8/stream/166/" },
-      { id: "damarfm", rank: 26, name: "Damar FM", short: "DAMAR", sub: "FM", category: "Arabesk & Halk", freq: "İnternet", bg: "linear-gradient(135deg, #7f1d1d, #090d16)", stream: "https://yayin.damarfm.com:8080/stream", fallback: "https://yayin.damarfm.com:8080/;stream.mp3" },
-      { id: "trthaber", rank: 27, name: "TRT Haber Radyo", short: "TRT", sub: "HABER", category: "Haber & Spor", freq: "95.0 MHz", bg: "linear-gradient(135deg, #b91c1c, #1e293b)", stream: "https://trt.radyotvonline.net/trt_haber.aac", fallback: "https://rd-trthaber.medya.trt.com.tr/master.m3u8" },
-      { id: "aspor", rank: 28, name: "A Spor Radyo", short: "A SPOR", sub: "RADYO", category: "Haber & Spor", freq: "93.0 MHz", bg: "linear-gradient(135deg, #dc2626, #111827)", stream: "https://trkvz-radyolar.ercdn.net/asporradyo/playlist.m3u8", fallback: "https://trkvz-radyolar.ercdn.net/asporradyo/chunklist.m3u8" },
-      { id: "joyfm", rank: 29, name: "Joy FM", short: "JOY", sub: "FM", category: "Slow", freq: "100.6 MHz", bg: "linear-gradient(135deg, #0ea5e9, #1e3a8a)", stream: "https://playerservices.streamtheworld.com/api/livestream-redirect/JOY_FMAAC.aac", fallback: "https://playerservices.streamtheworld.com/api/livestream-redirect/JOY_FM.mp3" },
-      { id: "radyoturkuvaz", rank: 30, name: "Radyo Turkuvaz", short: "TURKUVAZ", sub: "FM", category: "Türkçe Pop", freq: "93.2 MHz", bg: "linear-gradient(135deg, #0891b2, #164e63)", stream: "https://trkvz-radyolar.ercdn.net/radyoturkuvaz/playlist.m3u8", fallback: "https://trkvz-radyolar.ercdn.net/radyoturkuvaz/chunklist.m3u8" }
+      { id: "kralfm", rank: 1, name: "Kral FM", short: "KRAL", sub: "FM", category: "Arabesk & Halk", freq: "92.0 MHz", bg: "linear-gradient(135deg, #e11d48, #881337)", stream: "https://ssldyg.radyotvonline.com/smil/smil:kralfm.smil/playlist.m3u8", fallback: "https://dygedge2.radyotvonline.com/kralfm/playlist.m3u8", metaSlug: "kral-fm" },
+      { id: "trtfm", rank: 2, name: "TRT FM", short: "TRT", sub: "FM", category: "Türkçe Pop", freq: "91.4 MHz", bg: "linear-gradient(135deg, #ea580c, #9a3412)", stream: "https://trt.radyotvonline.net/trt_fm.aac", fallback: "https://rd-trtfm.medya.trt.com.tr/master.m3u8", metaSlug: "trt-fm" },
+      { id: "powerturk", rank: 3, name: "PowerTürk FM", short: "POWER", sub: "TÜRK", category: "Türkçe Pop", freq: "99.8 MHz", bg: "linear-gradient(135deg, #dc2626, #1e293b)", stream: "https://live.powerapp.com.tr/powerturk/abr/playlist.m3u8", fallback: "https://listen.powerapp.com.tr/powerturk/mpeg/icecast.audio", powerId: "powerturk", metaSlug: "powerturk-fm" },
+      { id: "superfm", rank: 4, name: "Süper FM", short: "SÜPER", sub: "FM", category: "Türkçe Pop", freq: "90.8 MHz", bg: "linear-gradient(135deg, #f59e0b, #b45309)", stream: "https://playerservices.streamtheworld.com/api/livestream-redirect/SUPER_FMAAC.aac", fallback: "https://playerservices.streamtheworld.com/api/livestream-redirect/SUPER_FM.mp3", karnavalId: 2, metaSlug: "super-fm" },
+      { id: "radyo7", rank: 5, name: "Radyo 7", short: "RADYO", sub: "7", category: "Arabesk & Halk", freq: "104.6 MHz", bg: "linear-gradient(135deg, #b91c1c, #450a0a)", stream: "https://moondigitaledge.radyotvonline.net/radyo7/playlist.m3u8", fallback: "https://moondigitalmaster.radyotvonline.net/radyo7/playlist.m3u8", metaSlug: "radyo-7" },
+      { id: "slowturk", rank: 6, name: "Slow Türk", short: "SLOW", sub: "TÜRK", category: "Slow", freq: "95.3 MHz", bg: "linear-gradient(135deg, #db2777, #831843)", stream: "https://radyo.duhnet.tv/slowturk", fallback: "https://radyo.duhnet.tv/ak_dtvh_slowturk/playlist.m3u8", metaSlug: "slow-turk" },
+      { id: "kafaradyo", rank: 7, name: "Kafa Radyo", short: "KAFA", sub: "RADYO", category: "Türkçe Pop", freq: "89.6 MHz", bg: "linear-gradient(135deg, #0284c7, #1e3a8a)", stream: "https://moondigitaledge.radyotvonline.net/kafaradyo/playlist.m3u8", fallback: "https://moondigitalmaster.radyotvonline.net/kafaradyo/playlist.m3u8", metaSlug: "kafa-radyo" },
+      { id: "alemfm", rank: 8, name: "Alem FM", short: "ALEM", sub: "89.2", category: "Türkçe Pop", freq: "89.2 MHz", bg: "linear-gradient(135deg, #f97316, #c2410c)", stream: "https://turkmedya.radyotvonline.net/alemfmaac", fallback: "https://turkmedya.radyotvonline.net/turkmedya/alemfm.stream/playlist.m3u8", metaSlug: "alem-fm" },
+      { id: "kralpop", rank: 9, name: "Kral Pop Radyo", short: "KRAL", sub: "POP", category: "Türkçe Pop", freq: "94.7 MHz", bg: "linear-gradient(135deg, #7c3aed, #4c1d95)", stream: "https://ssldyg.radyotvonline.com/smil/smil:kralpop.smil/playlist.m3u8", fallback: "https://dygedge2.radyotvonline.com/kralpop/playlist.m3u8", metaSlug: "kral-pop-radyo" },
+      { id: "bestfm", rank: 10, name: "Best FM", short: "BEST", sub: "FM", category: "Türkçe Pop", freq: "98.4 MHz", bg: "linear-gradient(135deg, #2563eb, #1d4ed8)", stream: "https://bestfm.turkhosted.com/best/bestfm.stream/playlist.m3u8", fallback: "https://46.20.7.126/bestfmmp3", metaSlug: "best-fm" },
+      { id: "joyturk", rank: 11, name: "JoyTürk", short: "JOY", sub: "TÜRK", category: "Slow", freq: "89.0 MHz", bg: "linear-gradient(135deg, #0d9488, #115e59)", stream: "https://playerservices.streamtheworld.com/api/livestream-redirect/JOY_TURKAAC.aac", fallback: "https://playerservices.streamtheworld.com/api/livestream-redirect/JOY_TURK.mp3", karnavalId: 4, metaSlug: "joyturk" },
+      { id: "showradyo", rank: 12, name: "Show Radyo", short: "SHOW", sub: "RADYO", category: "Türkçe Pop", freq: "89.8 MHz", bg: "linear-gradient(135deg, #e11d48, #4f46e5)", stream: "https://showradyo.radyotvonline.net/showradyoaac", fallback: "https://showradyo.radyotvonline.net/showradyomp3", metaSlug: "show-radyo" },
+      { id: "radyod", rank: 13, name: "Radyo D", short: "RADYO", sub: "D", category: "Türkçe Pop", freq: "104.0 MHz", bg: "linear-gradient(135deg, #0284c7, #0369a1)", stream: "https://radyo.duhnet.tv/radyod", fallback: "https://radyo.duhnet.tv/ak_dtvh_radyod/playlist.m3u8", metaSlug: "radyo-d" },
+      { id: "powerfm", rank: 14, name: "Power FM", short: "POWER", sub: "FM 100", category: "Yabancı Müzik", freq: "100.0 MHz", bg: "linear-gradient(135deg, #ef4444, #0f172a)", stream: "https://live.powerapp.com.tr/powerfm/abr/playlist.m3u8", fallback: "https://listen.powerapp.com.tr/powerfm/mpeg/icecast.audio", powerId: "powerfm", metaSlug: "power-fm" },
+      { id: "metrofm", rank: 15, name: "Metro FM", short: "METRO", sub: "FM", category: "Yabancı Müzik", freq: "97.2 MHz", bg: "linear-gradient(135deg, #06b6d4, #1e3a8a)", stream: "https://playerservices.streamtheworld.com/api/livestream-redirect/METRO_FMAAC.aac", fallback: "https://playerservices.streamtheworld.com/api/livestream-redirect/METRO_FM.mp3", karnavalId: 1, metaSlug: "metro-fm" },
+      { id: "radyoseymen", rank: 16, name: "Radyo Seymen", short: "SEYMEN", sub: "FM", category: "Arabesk & Halk", freq: "107.0 MHz", bg: "linear-gradient(135deg, #16a34a, #14532d)", stream: "https://yayin.radyoseymen.com.tr:1070/stream", fallback: "https://yayin.radyoseymen.com.tr:1070/;stream.mp3", metaSlug: "radyo-seymen" },
+      { id: "cnnturk", rank: 17, name: "CNN Türk Radyo", short: "CNN", sub: "TÜRK", category: "Haber & Spor", freq: "92.5 MHz", bg: "linear-gradient(135deg, #dc2626, #7f1d1d)", stream: "https://radyo.duhnet.tv/cnnturk", fallback: "https://radyo.duhnet.tv/ak_dtvh_cnnturk/playlist.m3u8", metaSlug: "cnn-turk-radyo" },
+      { id: "ntvradyo", rank: 18, name: "NTV Radyo", short: "NTV", sub: "RADYO", category: "Haber & Spor", freq: "102.8 MHz", bg: "linear-gradient(135deg, #1e40af, #0f172a)", stream: "https://ssldyg.radyotvonline.com/smil/smil:ntvradyo.smil/playlist.m3u8", fallback: "https://dygedge2.radyotvonline.com/ntvradyo/playlist.m3u8", metaSlug: "ntv-radyo" },
+      { id: "virginradio", rank: 19, name: "Virgin Radio TR", short: "VIRGIN", sub: "RADIO", category: "Yabancı Müzik", freq: "106.2 MHz", bg: "linear-gradient(135deg, #be123c, #18181b)", stream: "https://playerservices.streamtheworld.com/api/livestream-redirect/VIRGIN_RADIOAAC.aac", fallback: "https://playerservices.streamtheworld.com/api/livestream-redirect/VIRGIN_RADIO.mp3", karnavalId: 5, metaSlug: "virgin-radio" },
+      { id: "number1fm", rank: 20, name: "Number1 FM", short: "NR1", sub: "FM", category: "Yabancı Müzik", freq: "102.4 MHz", bg: "linear-gradient(135deg, #4f46e5, #1e1b4b)", stream: "https://n10101m.mediatriple.net/videoonlylive/mtkgeuihrlfwlive/u_stream_5c9e2f95dcb16_1/playlist.m3u8", fallback: "https://n10101m.mediatriple.net/numberone", metaSlug: "number-one-fm" },
+      { id: "number1turk", rank: 21, name: "Number1 Türk FM", short: "NR1", sub: "TÜRK", category: "Türkçe Pop", freq: "98.6 MHz", bg: "linear-gradient(135deg, #e11d48, #311042)", stream: "https://n10101m.mediatriple.net/videoonlylive/mtkgeuihrlfwlive/u_stream_5c9e30152a288_1/playlist.m3u8", fallback: "https://n10101m.mediatriple.net/numberoneturk", metaSlug: "number-one-turk" },
+      { id: "radyoviva", rank: 22, name: "Radyo Viva", short: "RADYO", sub: "VİVA", category: "Türkçe Pop", freq: "90.0 MHz", bg: "linear-gradient(135deg, #059669, #064e3b)", stream: "https://radyoviva.radyotvonline.net/radyovivaaac", fallback: "https://radyoviva.radyotvonline.net/radyovivamp3", metaSlug: "radyo-viva" },
+      { id: "palnostalji", rank: 23, name: "Pal Nostalji", short: "PAL", sub: "NOSTALJİ", category: "Slow", freq: "99.2 MHz", bg: "linear-gradient(135deg, #d97706, #78350f)", stream: "https://shoutcast.radyogrup.com/1010/stream", fallback: "https://shoutcast.radyogrup.com/1010/;", metaSlug: "pal-nostalji" },
+      { id: "palstation", rank: 24, name: "Pal Station", short: "PAL", sub: "STATION", category: "Yabancı Müzik", freq: "106.0 MHz", bg: "linear-gradient(135deg, #9333ea, #3b0764)", stream: "https://shoutcast.radyogrup.com/1020/stream", fallback: "https://shoutcast.radyogrup.com/1020/;", metaSlug: "pal-station" },
+      { id: "baba", rank: 25, name: "Baba Radyo", short: "BABA", sub: "RADYO", category: "Arabesk & Halk", freq: "105.6 MHz", bg: "linear-gradient(135deg, #991b1b, #1c1917)", stream: "https://babaradyo.turkhosted.com/baba/babaradyo.stream/playlist.m3u8", fallback: "https://37.247.98.8/stream/166/", metaSlug: "baba-radyo" },
+      { id: "damarfm", rank: 26, name: "Damar FM", short: "DAMAR", sub: "FM", category: "Arabesk & Halk", freq: "İnternet", bg: "linear-gradient(135deg, #7f1d1d, #090d16)", stream: "https://yayin.damarfm.com:8080/stream", fallback: "https://yayin.damarfm.com:8080/;stream.mp3", metaSlug: "damar-fm" },
+      { id: "trthaber", rank: 27, name: "TRT Haber Radyo", short: "TRT", sub: "HABER", category: "Haber & Spor", freq: "95.0 MHz", bg: "linear-gradient(135deg, #b91c1c, #1e293b)", stream: "https://trt.radyotvonline.net/trt_haber.aac", fallback: "https://rd-trthaber.medya.trt.com.tr/master.m3u8", metaSlug: "trt-haber-radyo" },
+      { id: "aspor", rank: 28, name: "A Spor Radyo", short: "A SPOR", sub: "RADYO", category: "Haber & Spor", freq: "93.0 MHz", bg: "linear-gradient(135deg, #dc2626, #111827)", stream: "https://trkvz-radyolar.ercdn.net/asporradyo/playlist.m3u8", fallback: "https://trkvz-radyolar.ercdn.net/asporradyo/chunklist.m3u8", metaSlug: "a-spor-radyo" },
+      { id: "joyfm", rank: 29, name: "Joy FM", short: "JOY", sub: "FM", category: "Slow", freq: "100.6 MHz", bg: "linear-gradient(135deg, #0ea5e9, #1e3a8a)", stream: "https://playerservices.streamtheworld.com/api/livestream-redirect/JOY_FMAAC.aac", fallback: "https://playerservices.streamtheworld.com/api/livestream-redirect/JOY_FM.mp3", karnavalId: 3, metaSlug: "joy-fm" },
+      { id: "radyoturkuvaz", rank: 30, name: "Radyo Turkuvaz", short: "TURKUVAZ", sub: "FM", category: "Türkçe Pop", freq: "93.2 MHz", bg: "linear-gradient(135deg, #0891b2, #164e63)", stream: "https://trkvz-radyolar.ercdn.net/radyoturkuvaz/playlist.m3u8", fallback: "https://trkvz-radyolar.ercdn.net/radyoturkuvaz/chunklist.m3u8", metaSlug: "radyo-turkuvaz" }
     ];
 
     let currentStation = STATIONS[0];
@@ -678,64 +709,11 @@
     let isPlaying = false;
     let sleepMinutes = 0;
     let sleepTimeout = null;
-
-    // 4K Studio DSP Audio Engine (Web Audio API)
+    let nowPlayingInterval = null;
     let is4KAudio = true;
-    let audioCtx = null;
-    let bassFilter = null;
-    let presenceFilter = null;
-    let trebleFilter = null;
-    let compressor = null;
-    let dspConnected = false;
 
     const audio = document.getElementById("audioPlayer");
     audio.volume = 0.90;
-
-    function init4KAudioEngine() {
-      if (dspConnected) return;
-      try {
-        const AudioContext = window.AudioContext || window.webkitAudioContext;
-        if (!AudioContext) return;
-        audioCtx = new AudioContext();
-        const source = audioCtx.createMediaElementSource(audio);
-
-        // Derin Bas Güçlendirici (Sub-Bass & Warmth)
-        bassFilter = audioCtx.createBiquadFilter();
-        bassFilter.type = "lowshelf";
-        bassFilter.frequency.value = 110;
-        bassFilter.gain.value = is4KAudio ? 4.5 : 0;
-
-        // Vokal ve Enstrüman Berraklığı (Presence)
-        presenceFilter = audioCtx.createBiquadFilter();
-        presenceFilter.type = "peaking";
-        presenceFilter.frequency.value = 2800;
-        presenceFilter.Q.value = 1.1;
-        presenceFilter.gain.value = is4KAudio ? 2.5 : 0;
-
-        // Kristal Tiz Parlaklığı (4K Air / Sparkle)
-        trebleFilter = audioCtx.createBiquadFilter();
-        trebleFilter.type = "highshelf";
-        trebleFilter.frequency.value = 9500;
-        trebleFilter.gain.value = is4KAudio ? 4.0 : 0;
-
-        // Dinamik Ses Dengeleyici (Studio Limiter/Compressor)
-        compressor = audioCtx.createDynamicsCompressor();
-        compressor.threshold.value = -18;
-        compressor.knee.value = 20;
-        compressor.ratio.value = 3;
-        compressor.attack.value = 0.005;
-        compressor.release.value = 0.15;
-
-        source.connect(bassFilter);
-        bassFilter.connect(presenceFilter);
-        presenceFilter.connect(trebleFilter);
-        trebleFilter.connect(compressor);
-        compressor.connect(audioCtx.destination);
-        dspConnected = true;
-      } catch (e) {
-        // Bazı CORS korumalı akışlarda standart oynatıcı devrede kalır
-      }
-    }
 
     function toggle4KAudio() {
       is4KAudio = !is4KAudio;
@@ -751,11 +729,8 @@
         btn.classList.add("off");
         tag.textContent = "STANDART SES";
       }
-
-      if (dspConnected && audioCtx) {
-        bassFilter.gain.setTargetAtTime(is4KAudio ? 4.5 : 0, audioCtx.currentTime, 0.05);
-        presenceFilter.gain.setTargetAtTime(is4KAudio ? 2.5 : 0, audioCtx.currentTime, 0.05);
-        trebleFilter.gain.setTargetAtTime(is4KAudio ? 4.0 : 0, audioCtx.currentTime, 0.05);
+      if (hls && hls.levels && hls.levels.length > 0) {
+        hls.currentLevel = is4KAudio ? hls.levels.length - 1 : 0;
       }
     }
 
@@ -785,20 +760,127 @@
     function setTrackInfo(song, artist) {
       document.getElementById("trackSong").textContent = song;
       document.getElementById("trackArtist").textContent = artist;
+
+      if ("mediaSession" in navigator) {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: song,
+          artist: artist,
+          album: `${currentStation.name} • Gemini Radyo`
+        });
+      }
     }
 
-    function parseTrackTitle(raw) {
-      if (!raw || typeof raw !== "string") return null;
-      const clean = raw.replace(/\s+/g, " ").trim();
-      if (!clean || clean.length < 3) return null;
-      if (clean.includes(" - ")) {
-        const parts = clean.split(" - ");
-        return {
-          artist: parts[0].trim(),
-          song: parts.slice(1).join(" - ").trim()
-        };
+    function cleanAndSplitTrack(rawText, stationName) {
+      if (!rawText || typeof rawText !== "string") return null;
+      const cleaned = rawText
+        .replace(/<[^>]*>/g, "")
+        .replace(/&amp;/g, "&")
+        .replace(/&#039;/g, "'")
+        .replace(/&quot;/g, '"')
+        .replace(/\s+/g, " ")
+        .trim();
+
+      if (!cleaned || cleaned.length < 3) return null;
+      const lower = cleaned.toLowerCase();
+      if (lower.includes("reklam") || lower.includes("jingle") || lower.includes("tanitim") || lower === stationName.toLowerCase()) {
+        return null;
       }
-      return { song: clean, artist: currentStation.name + " • 4K Canlı Akış" };
+
+      if (cleaned.includes(" - ")) {
+        const parts = cleaned.split(" - ");
+        const artist = parts[0].trim();
+        const song = parts.slice(1).join(" - ").trim();
+        if (artist && song) return { song, artist };
+      }
+      return { song: cleaned, artist: `${stationName} • Canlı Yayın` };
+    }
+
+    // Çok Katmanlı Canlı Şarkı & Sanatçı Sorgulama Motoru
+    async function refreshNowPlaying(manual = false) {
+      const st = currentStation;
+      if (manual) {
+        setTrackInfo("Parça bilgisi güncelleniyor...", `${st.name} sunucusuna bağlanılıyor`);
+      }
+
+      // 1. Katman: PowerApp API (PowerTürk, Power FM)
+      if (st.powerId) {
+        try {
+          const r = await fetch(`https://api.powerapp.com.tr/api/v2/radios/${st.powerId}/onair`);
+          if (r.ok) {
+            const d = await r.json();
+            const song = d?.data?.song?.title || d?.song?.title || d?.title;
+            const artist = d?.data?.song?.artist || d?.song?.artist || d?.artist;
+            if (song && artist) {
+              setTrackInfo(song, artist);
+              return;
+            }
+          }
+        } catch (e) {}
+      }
+
+      // 2. Katman: Karnaval API (Süper FM, Metro FM, JoyTürk, Joy FM, Virgin Radio)
+      if (st.karnavalId) {
+        try {
+          const r = await fetch(`https://api.karnaval.com/v2/stations/${st.karnavalId}/nowplaying`);
+          if (r.ok) {
+            const d = await r.json();
+            const song = d?.song?.title || d?.title;
+            const artist = d?.artist?.name || d?.artist;
+            if (song && artist) {
+              setTrackInfo(song, artist);
+              return;
+            }
+          }
+        } catch (e) {}
+      }
+
+      // 3. Katman: Radyo Dinle / Canlı Metadata Proxy Havuzu
+      const endpoints = [
+        `https://api.allorigins.win/get?url=${encodeURIComponent(`https://www.canliradyodinle.fm/ajax/nowplaying.php?radyo=${st.metaSlug}`)}`,
+        `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(`https://radyodinle.fm/api/nowplaying/${st.metaSlug}`)}`
+      ];
+
+      for (const url of endpoints) {
+        try {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 4500);
+          const res = await fetch(url, { signal: controller.signal });
+          clearTimeout(timer);
+          if (!res.ok) continue;
+
+          const rawJson = await res.json();
+          const payload = rawJson.contents ? rawJson.contents : JSON.stringify(rawJson);
+
+          let parsedObj = null;
+          try { parsedObj = JSON.parse(payload); } catch (_) {}
+
+          if (parsedObj) {
+            const titleCandidate =
+              parsedObj.song ||
+              parsedObj.title ||
+              parsedObj.now_playing ||
+              parsedObj.track ||
+              (parsedObj.artist && parsedObj.name ? `${parsedObj.artist} - ${parsedObj.name}` : null);
+
+            const split = cleanAndSplitTrack(titleCandidate, st.name);
+            if (split) {
+              setTrackInfo(split.song, split.artist);
+              return;
+            }
+          } else {
+            const split = cleanAndSplitTrack(payload, st.name);
+            if (split) {
+              setTrackInfo(split.song, split.artist);
+              return;
+            }
+          }
+        } catch (e) {}
+      }
+
+      // 4. Katman: Hiçbir harici API yanıt vermezse temiz kanal bilgisi göster
+      if (manual) {
+        setTrackInfo(`${st.name} — Canlı Yayın`, `${st.freq} • ${st.category} (Anlık parça verisi sunucuda kapalı)`);
+      }
     }
 
     function setStatus(text, playingState) {
@@ -819,50 +901,52 @@
     }
 
     function loadAndPlay(station, useFallback = false) {
-      init4KAudioEngine();
-      if (audioCtx && audioCtx.state === "suspended") {
-        audioCtx.resume();
-      }
-
       currentStation = station;
       updatePlayerUI(station);
       renderStations();
 
       const streamUrl = useFallback && station.fallback ? station.fallback : station.stream;
       setStatus("4K BAĞLANIYOR...", true);
-      setTrackInfo(`${station.name} Canlı Yayını`, "Şarkı ve sanatçı bilgisi alınıyor...");
+      setTrackInfo(`${station.name} — Canlı Yayın`, "Şarkıcı ve şarkı adı kontrol ediliyor...");
 
       if (hls) {
         hls.destroy();
         hls = null;
       }
+      if (nowPlayingInterval) clearInterval(nowPlayingInterval);
 
       audio.pause();
       audio.removeAttribute("src");
 
       if (streamUrl.includes(".m3u8") && window.Hls && Hls.isSupported()) {
-        // En yüksek ses kalitesi profilini otomatik seç
         hls = new Hls({ startLevel: -1, capLevelToPlayerSize: false });
         hls.loadSource(streamUrl);
         hls.attachMedia(audio);
 
+        // Akış içi ID3 metadata varsa doğrudan yakala
         hls.on(Hls.Events.FRAG_PARSING_METADATA, (event, data) => {
           if (data && data.samples) {
             data.samples.forEach(sample => {
-              const text = new TextDecoder("utf-8").decode(sample.data).replace(/[^\x20-\x7E\u00C0-\u024F\u0400-\u04FFğüşöçıİĞÜŞÖÇ -]/g, "");
-              const parsed = parseTrackTitle(text);
-              if (parsed && parsed.song.length > 2) {
-                setTrackInfo(parsed.song, parsed.artist);
+              const text = new TextDecoder("utf-8")
+                .decode(sample.data)
+                .replace(/[^\x20-\x7E\u00C0-\u024F\u0400-\u04FFğüşöçıİĞÜŞÖÇ -]/g, "");
+              const split = cleanAndSplitTrack(text, station.name);
+              if (split) {
+                setTrackInfo(split.song, split.artist);
               }
             });
           }
         });
 
         hls.on(Hls.Events.MANIFEST_PARSED, () => {
+          if (is4KAudio && hls.levels && hls.levels.length > 0) {
+            hls.currentLevel = hls.levels.length - 1;
+          }
           audio.play()
             .then(() => {
               setStatus("CANLI YAYINDA", true);
-              setTrackInfo(`${station.name} — 4K Ultra HD`, `${station.freq} • ${station.category}`);
+              setTrackInfo(`${station.name} — Canlı Yayın`, `${station.freq} • ${station.category}`);
+              refreshNowPlaying(false);
             })
             .catch(() => setStatus("DOKUNUP BAŞLAT", false));
         });
@@ -880,7 +964,8 @@
         audio.play()
           .then(() => {
             setStatus("CANLI YAYINDA", true);
-            setTrackInfo(`${station.name} — 4K Ultra HD`, `${station.freq} • ${station.category}`);
+            setTrackInfo(`${station.name} — Canlı Yayın`, `${station.freq} • ${station.category}`);
+            refreshNowPlaying(false);
           })
           .catch(() => {
             if (!useFallback && station.fallback) {
@@ -891,13 +976,10 @@
           });
       }
 
-      if ("mediaSession" in navigator) {
-        navigator.mediaSession.metadata = new MediaMetadata({
-          title: station.name,
-          artist: `Gemini Radyo 4K (#${station.rank})`,
-          album: station.category
-        });
-      }
+      // Her 12 saniyede bir şarkı değişimini kontrol et
+      nowPlayingInterval = setInterval(() => {
+        if (isPlaying) refreshNowPlaying(false);
+      }, 12000);
     }
 
     function updatePlayerUI(station) {
@@ -909,11 +991,6 @@
     }
 
     function togglePlay() {
-      init4KAudioEngine();
-      if (audioCtx && audioCtx.state === "suspended") {
-        audioCtx.resume();
-      }
-
       if (isPlaying) {
         audio.pause();
         setStatus("DURAKLATILDI", false);
@@ -921,7 +998,10 @@
         if (!audio.src && !hls) {
           loadAndPlay(currentStation);
         } else {
-          audio.play().then(() => setStatus("CANLI YAYINDA", true));
+          audio.play().then(() => {
+            setStatus("CANLI YAYINDA", true);
+            refreshNowPlaying(false);
+          });
         }
       }
     }
