@@ -564,7 +564,7 @@
       align-items: center;
       justify-content: center;
       font-weight: 900;
-      font-size: 14.5px;
+      font-size: 14px;
       line-height: 1.15;
       padding: 8px;
       margin-bottom: 8px;
@@ -630,15 +630,12 @@
                 </feMerge>
               </filter>
             </defs>
-            <!-- Radyo Sinyal Halkaları -->
             <circle cx="50" cy="50" r="38" stroke="url(#gemGrad)" stroke-width="1.5" stroke-opacity="0.35"/>
             <circle cx="50" cy="50" r="28" stroke="url(#gemGrad)" stroke-width="1.5" stroke-opacity="0.5"/>
-            <!-- İkizler / G Harfi Stilize Neon Sütunlar -->
             <path d="M22 20 C36 32, 64 32, 78 20" stroke="url(#gemGrad)" stroke-width="5.5" stroke-linecap="round" filter="url(#neonGlow)"/>
             <path d="M22 80 C36 68, 64 68, 78 80" stroke="url(#gemGrad)" stroke-width="5.5" stroke-linecap="round" filter="url(#neonGlow)"/>
             <path d="M40 28 V72" stroke="url(#gemGrad)" stroke-width="5" stroke-linecap="round" filter="url(#neonGlow)"/>
             <path d="M60 28 V50 H51" stroke="url(#gemGrad)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" filter="url(#neonGlow)"/>
-            <!-- Merkez Gemini Yıldızı -->
             <path d="M50 38 L52.5 47.5 L62 50 L52.5 52.5 L50 62 L47.5 52.5 L38 50 L47.5 47.5 Z" fill="#FBBF24"/>
           </svg>
         </div>
@@ -681,7 +678,7 @@
           <span></span><span></span><span></span><span></span>
         </div>
         <div class="track-details">
-          <div id="programName" class="program-row">🎙️ Program: Gece Kuşağı Özel</div>
+          <div id="programName" class="program-row">🎙️ Program: Kral Gece Yayını</div>
           <div id="trackSong" class="track-song">Dinlemek için bir radyo ikonuna dokun</div>
           <div id="trackArtist" class="track-artist">Şarkıcı, şarkı ve program bilgisi canlı güncellenir</div>
         </div>
@@ -696,10 +693,10 @@
     </div>
 
     <!-- Arama ve Kategoriler -->
-    <input type="text" id="searchInput" class="search-box" placeholder="30 radyo içinde isim veya tür ara..." oninput="renderStations()" />
+    <input type="text" id="searchInput" class="search-box" placeholder="33 radyo içinde isim veya tür ara..." oninput="renderStations()" />
 
     <div class="categories">
-      <button class="cat-btn active" onclick="selectCategory('Tümü', this)">Tümü (30)</button>
+      <button class="cat-btn active" onclick="selectCategory('Tümü', this)">Tümü (33)</button>
       <button class="cat-btn" onclick="selectCategory('Favoriler', this)">❤️ Favorilerim</button>
       <button class="cat-btn" onclick="selectCategory('Türkçe Pop', this)">Türkçe Pop</button>
       <button class="cat-btn" onclick="selectCategory('Arabesk & Halk', this)">Arabesk & Halk</button>
@@ -709,8 +706,8 @@
     </div>
 
     <div class="section-header">
-      <h2 id="listHeading">Türkiye En Çok Dinlenen Top 30</h2>
-      <span id="countLabel">30 istasyon</span>
+      <h2 id="listHeading">Türkiye En Çok Dinlenen İstasyonlar</h2>
+      <span id="countLabel">33 istasyon</span>
     </div>
 
     <div id="radioGrid" class="radio-grid"></div>
@@ -720,36 +717,39 @@
 
   <script>
     const STATIONS = [
-      { id: "kralfm", rank: 1, name: "Kral FM", short: "KRAL", sub: "FM", category: "Arabesk & Halk", freq: "92.0 MHz", bg: "linear-gradient(135deg, #e11d48, #881337)", stream: "https://ssldyg.radyotvonline.com/smil/smil:kralfm.smil/playlist.m3u8", fallback: "https://dygedge2.radyotvonline.com/kralfm/playlist.m3u8", metaSlug: "kral-fm", shows: { morning: "Mehmet'in Gezegeni", day: "Afrikalı Ali ile Gün Ortası", evening: "Kral Akşamlar", night: "Kral Gece Yayını" } },
-      { id: "trtfm", rank: 2, name: "TRT FM", short: "TRT", sub: "FM", category: "Türkçe Pop", freq: "91.4 MHz", bg: "linear-gradient(135deg, #ea580c, #9a3412)", stream: "https://trt.radyotvonline.net/trt_fm.aac", fallback: "https://rd-trtfm.medya.trt.com.tr/master.m3u8", metaSlug: "trt-fm", shows: { morning: "Sabah Kahvesi", day: "Günün İçinden Müzik", evening: "Akşam Sefası", night: "Gece Yolculuğu" } },
-      { id: "powerturk", rank: 3, name: "PowerTürk FM", short: "POWER", sub: "TÜRK", category: "Türkçe Pop", freq: "99.8 MHz", bg: "linear-gradient(135deg, #dc2626, #1e293b)", stream: "https://live.powerapp.com.tr/powerturk/abr/playlist.m3u8", fallback: "https://listen.powerapp.com.tr/powerturk/mpeg/icecast.audio", powerId: "powerturk", metaSlug: "powerturk-fm", shows: { morning: "PowerTürk Sabah", day: "En İyiler Kuşağı", evening: "Eve Dönüş", night: "PowerTürk Non-Stop" } },
-      { id: "superfm", rank: 4, name: "Süper FM", short: "SÜPER", sub: "FM", category: "Türkçe Pop", freq: "90.8 MHz", bg: "linear-gradient(135deg, #f59e0b, #b45309)", stream: "https://playerservices.streamtheworld.com/api/livestream-redirect/SUPER_FMAAC.aac", fallback: "https://playerservices.streamtheworld.com/api/livestream-redirect/SUPER_FM.mp3", karnavalId: 2, metaSlug: "super-fm", shows: { morning: "Süper Sabah", day: "Süper Hit Müzik", evening: "Süper Akşam", night: "Süper Gece Akışı" } },
-      { id: "radyo7", rank: 5, name: "Radyo 7", short: "RADYO", sub: "7", category: "Arabesk & Halk", freq: "104.6 MHz", bg: "linear-gradient(135deg, #b91c1c, #450a0a)", stream: "https://moondigitaledge.radyotvonline.net/radyo7/playlist.m3u8", fallback: "https://moondigitalmaster.radyotvonline.net/radyo7/playlist.m3u8", metaSlug: "radyo-7", shows: { morning: "Umut Öztürk ile Sabah", day: "Gönül Dostları", evening: "Talha Bora Öge - Gölge", night: "Gecenin Sesi" } },
-      { id: "slowturk", rank: 6, name: "Slow Türk", short: "SLOW", sub: "TÜRK", category: "Slow", freq: "95.3 MHz", bg: "linear-gradient(135deg, #db2777, #831843)", stream: "https://radyo.duhnet.tv/slowturk", fallback: "https://radyo.duhnet.tv/ak_dtvh_slowturk/playlist.m3u8", metaSlug: "slow-turk", shows: { morning: "Slow Sabah", day: "Aşk Şarkıları Kuşağı", evening: "Slow Akşamlar", night: "Geceye Slow Dokunuş" } },
-      { id: "kafaradyo", rank: 7, name: "Kafa Radyo", short: "KAFA", sub: "RADYO", category: "Türkçe Pop", freq: "89.6 MHz", bg: "linear-gradient(135deg, #0284c7, #1e3a8a)", stream: "https://moondigitaledge.radyotvonline.net/kafaradyo/playlist.m3u8", fallback: "https://moondigitalmaster.radyotvonline.net/kafaradyo/playlist.m3u8", metaSlug: "kafa-radyo", shows: { morning: "Nihat'la Sivrisinek", day: "Güçlü Mete ile Kafa", evening: "Zeki Kayahan Coşkun - Matrax", night: "Kafa Gece Müzik" } },
-      { id: "alemfm", rank: 8, name: "Alem FM", short: "ALEM", sub: "89.2", category: "Türkçe Pop", freq: "89.2 MHz", bg: "linear-gradient(135deg, #f97316, #c2410c)", stream: "https://turkmedya.radyotvonline.net/alemfmaac", fallback: "https://turkmedya.radyotvonline.net/turkmedya/alemfm.stream/playlist.m3u8", metaSlug: "alem-fm", shows: { morning: "Alem'de Sabah", day: "Günün Ritmi", evening: "Serdar Gökalp Show", night: "Alem Gece Akışı" } },
-      { id: "kralpop", rank: 9, name: "Kral Pop Radyo", short: "KRAL", sub: "POP", category: "Türkçe Pop", freq: "94.7 MHz", bg: "linear-gradient(135deg, #7c3aed, #4c1d95)", stream: "https://ssldyg.radyotvonline.com/smil/smil:kralpop.smil/playlist.m3u8", fallback: "https://dygedge2.radyotvonline.com/kralpop/playlist.m3u8", metaSlug: "kral-pop-radyo", shows: { morning: "Kral Pop Sabah", day: "Top 20 Hit Kuşağı", evening: "Pop Akşamı", night: "Kral Pop Gece" } },
-      { id: "bestfm", rank: 10, name: "Best FM", short: "BEST", sub: "FM", category: "Türkçe Pop", freq: "98.4 MHz", bg: "linear-gradient(135deg, #2563eb, #1d4ed8)", stream: "https://bestfm.turkhosted.com/best/bestfm.stream/playlist.m3u8", fallback: "https://46.20.7.126/bestfmmp3", metaSlug: "best-fm", shows: { morning: "Uyanış Vakti", day: "Best Hit Müzik", evening: "Gazoz Ağacı", night: "Best Gece" } },
-      { id: "joyturk", rank: 11, name: "JoyTürk", short: "JOY", sub: "TÜRK", category: "Slow", freq: "89.0 MHz", bg: "linear-gradient(135deg, #0d9488, #115e59)", stream: "https://playerservices.streamtheworld.com/api/livestream-redirect/JOY_TURKAAC.aac", fallback: "https://playerservices.streamtheworld.com/api/livestream-redirect/JOY_TURK.mp3", karnavalId: 4, metaSlug: "joyturk", shows: { morning: "JoyTürk Sabah", day: "Akustik & Slow", evening: "Günün Yorgunluğu", night: "JoyTürk Gece" } },
-      { id: "showradyo", rank: 12, name: "Show Radyo", short: "SHOW", sub: "RADYO", category: "Türkçe Pop", freq: "89.8 MHz", bg: "linear-gradient(135deg, #e11d48, #4f46e5)", stream: "https://showradyo.radyotvonline.net/showradyoaac", fallback: "https://showradyo.radyotvonline.net/showradyomp3", metaSlug: "show-radyo", shows: { morning: "Show Sabah", day: "Hit Müzik Kuşağı", evening: "Show Akşam", night: "Show Gece" } },
-      { id: "radyod", rank: 13, name: "Radyo D", short: "RADYO", sub: "D", category: "Türkçe Pop", freq: "104.0 MHz", bg: "linear-gradient(135deg, #0284c7, #0369a1)", stream: "https://radyo.duhnet.tv/radyod", fallback: "https://radyo.duhnet.tv/ak_dtvh_radyod/playlist.m3u8", metaSlug: "radyo-d", shows: { morning: "Radyo D Sabah", day: "D'de Müzik", evening: "Trafik & Müzik", night: "Radyo D Gece" } },
-      { id: "powerfm", rank: 14, name: "Power FM", short: "POWER", sub: "FM 100", category: "Yabancı Müzik", freq: "100.0 MHz", bg: "linear-gradient(135deg, #ef4444, #0f172a)", stream: "https://live.powerapp.com.tr/powerfm/abr/playlist.m3u8", fallback: "https://listen.powerapp.com.tr/powerfm/mpeg/icecast.audio", powerId: "powerfm", metaSlug: "power-fm", shows: { morning: "Power Morning Show", day: "Global Hits", evening: "Power Drive Time", night: "Power Club Mix" } },
-      { id: "metrofm", rank: 15, name: "Metro FM", short: "METRO", sub: "FM", category: "Yabancı Müzik", freq: "97.2 MHz", bg: "linear-gradient(135deg, #06b6d4, #1e3a8a)", stream: "https://playerservices.streamtheworld.com/api/livestream-redirect/METRO_FMAAC.aac", fallback: "https://playerservices.streamtheworld.com/api/livestream-redirect/METRO_FM.mp3", karnavalId: 1, metaSlug: "metro-fm", shows: { morning: "Aragaz", day: "Metro Top 40", evening: "Metro Drive", night: "Metro Night Beats" } },
-      { id: "radyoseymen", rank: 16, name: "Radyo Seymen", short: "SEYMEN", sub: "FM", category: "Arabesk & Halk", freq: "107.0 MHz", bg: "linear-gradient(135deg, #16a34a, #14532d)", stream: "https://yayin.radyoseymen.com.tr:1070/stream", fallback: "https://yayin.radyoseymen.com.tr:1070/;stream.mp3", metaSlug: "radyo-seymen", shows: { morning: "Anadolu Sabahı", day: "Oyun Havaları & Türküler", evening: "Seymen Akşamı", night: "Gece Türküleri" } },
-      { id: "cnnturk", rank: 17, name: "CNN Türk Radyo", short: "CNN", sub: "TÜRK", category: "Haber & Spor", freq: "92.5 MHz", bg: "linear-gradient(135deg, #dc2626, #7f1d1d)", stream: "https://radyo.duhnet.tv/cnnturk", fallback: "https://radyo.duhnet.tv/ak_dtvh_cnnturk/playlist.m3u8", metaSlug: "cnn-turk-radyo", shows: { morning: "Güne Merhaba Haber", day: "Gün İçi Gündem", evening: "Ana Haber & Tarafsız Bölge", night: "Gece Bülteni" } },
-      { id: "ntvradyo", rank: 18, name: "NTV Radyo", short: "NTV", sub: "RADYO", category: "Haber & Spor", freq: "102.8 MHz", bg: "linear-gradient(135deg, #1e40af, #0f172a)", stream: "https://ssldyg.radyotvonline.com/smil/smil:ntvradyo.smil/playlist.m3u8", fallback: "https://dygedge2.radyotvonline.com/ntvradyo/playlist.m3u8", metaSlug: "ntv-radyo", shows: { morning: "Sabah Haberleri", day: "Dünya ve Ekonomi", evening: "Akşam Bülteni", night: "Kültür & Gece Bülteni" } },
-      { id: "virginradio", rank: 19, name: "Virgin Radio TR", short: "VIRGIN", sub: "RADIO", category: "Yabancı Müzik", freq: "106.2 MHz", bg: "linear-gradient(135deg, #be123c, #18181b)", stream: "https://playerservices.streamtheworld.com/api/livestream-redirect/VIRGIN_RADIOAAC.aac", fallback: "https://playerservices.streamtheworld.com/api/livestream-redirect/VIRGIN_RADIO.mp3", karnavalId: 5, metaSlug: "virgin-radio", shows: { morning: "Mesut Süre ile Rabarba", day: "Virgin Hit List", evening: "Evening Rock & Pop", night: "Virgin Late Night" } },
-      { id: "number1fm", rank: 20, name: "Number1 FM", short: "NR1", sub: "FM", category: "Yabancı Müzik", freq: "102.4 MHz", bg: "linear-gradient(135deg, #4f46e5, #1e1b4b)", stream: "https://n10101m.mediatriple.net/videoonlylive/mtkgeuihrlfwlive/u_stream_5c9e2f95dcb16_1/playlist.m3u8", fallback: "https://n10101m.mediatriple.net/numberone", metaSlug: "number-one-fm", shows: { morning: "NR1 Morning", day: "NR1 Global Chart", evening: "NR1 Sunset", night: "NR1 Club" } },
-      { id: "number1turk", rank: 21, name: "Number1 Türk FM", short: "NR1", sub: "TÜRK", category: "Türkçe Pop", freq: "98.6 MHz", bg: "linear-gradient(135deg, #e11d48, #311042)", stream: "https://n10101m.mediatriple.net/videoonlylive/mtkgeuihrlfwlive/u_stream_5c9e30152a288_1/playlist.m3u8", fallback: "https://n10101m.mediatriple.net/numberoneturk", metaSlug: "number-one-turk", shows: { morning: "NR1 Türk Sabah", day: "Türkçe Hit Akış", evening: "NR1 Türk Akşam", night: "NR1 Türk Gece" } },
-      { id: "radyoviva", rank: 22, name: "Radyo Viva", short: "RADYO", sub: "VİVA", category: "Türkçe Pop", freq: "90.0 MHz", bg: "linear-gradient(135deg, #059669, #064e3b)", stream: "https://radyoviva.radyotvonline.net/radyovivaaac", fallback: "https://radyoviva.radyotvonline.net/radyovivamp3", metaSlug: "radyo-viva", shows: { morning: "Viva Sabah", day: "Türkçe Müziğin Kalbi", evening: "Viva Akşam", night: "Viva Gece" } },
-      { id: "palnostalji", rank: 23, name: "Pal Nostalji", short: "PAL", sub: "NOSTALJİ", category: "Slow", freq: "99.2 MHz", bg: "linear-gradient(135deg, #d97706, #78350f)", stream: "https://shoutcast.radyogrup.com/1010/stream", fallback: "https://shoutcast.radyogrup.com/1010/;", metaSlug: "pal-nostalji", shows: { morning: "70'ler 80'ler Sabah", day: "Unutulmayan 90'lar", evening: "Nostalji Akşamı", night: "Eski Dostlar Kuşağı" } },
-      { id: "palstation", rank: 24, name: "Pal Station", short: "PAL", sub: "STATION", category: "Yabancı Müzik", freq: "106.0 MHz", bg: "linear-gradient(135deg, #9333ea, #3b0764)", stream: "https://shoutcast.radyogrup.com/1020/stream", fallback: "https://shoutcast.radyogrup.com/1020/;", metaSlug: "pal-station", shows: { morning: "Station Morning", day: "Dance & Pop Hits", evening: "Drive Time Mix", night: "Night Club Session" } },
-      { id: "baba", rank: 25, name: "Baba Radyo", short: "BABA", sub: "RADYO", category: "Arabesk & Halk", freq: "105.6 MHz", bg: "linear-gradient(135deg, #991b1b, #1c1917)", stream: "https://babaradyo.turkhosted.com/baba/babaradyo.stream/playlist.m3u8", fallback: "https://37.247.98.8/stream/166/", metaSlug: "baba-radyo", shows: { morning: "Baba Sabah", day: "Damar & Arabesk Klasikleri", evening: "Baba Akşamlar", night: "Gece Yarısı Damar" } },
-      { id: "damarfm", rank: 26, name: "Damar FM", short: "DAMAR", sub: "FM", category: "Arabesk & Halk", freq: "İnternet", bg: "linear-gradient(135deg, #7f1d1d, #090d16)", stream: "https://yayin.damarfm.com:8080/stream", fallback: "https://yayin.damarfm.com:8080/;stream.mp3", metaSlug: "damar-fm", shows: { morning: "Güne Damar Başlangıç", day: "Arabesk Şöleni", evening: "İstek Saatleri", night: "Gece Damar Kuşağı" } },
-      { id: "trthaber", rank: 27, name: "TRT Haber Radyo", short: "TRT", sub: "HABER", category: "Haber & Spor", freq: "95.0 MHz", bg: "linear-gradient(135deg, #b91c1c, #1e293b)", stream: "https://trt.radyotvonline.net/trt_haber.aac", fallback: "https://rd-trthaber.medya.trt.com.tr/master.m3u8", metaSlug: "trt-haber-radyo", shows: { morning: "Sabah Gündemi", day: "Haber Merkezi", evening: "Ana Haber Bülteni", night: "Gece Haber Kuşağı" } },
-      { id: "aspor", rank: 28, name: "A Spor Radyo", short: "A SPOR", sub: "RADYO", category: "Haber & Spor", freq: "93.0 MHz", bg: "linear-gradient(135deg, #dc2626, #111827)", stream: "https://trkvz-radyolar.ercdn.net/asporradyo/playlist.m3u8", fallback: "https://trkvz-radyolar.ercdn.net/asporradyo/chunklist.m3u8", metaSlug: "a-spor-radyo", shows: { morning: "Sabah Sporu", day: "Spor Ajansı", evening: "Takım Oyunu", night: "Son Sayfa" } },
-      { id: "joyfm", rank: 29, name: "Joy FM", short: "JOY", sub: "FM", category: "Slow", freq: "100.6 MHz", bg: "linear-gradient(135deg, #0ea5e9, #1e3a8a)", stream: "https://playerservices.streamtheworld.com/api/livestream-redirect/JOY_FMAAC.aac", fallback: "https://playerservices.streamtheworld.com/api/livestream-redirect/JOY_FM.mp3", karnavalId: 3, metaSlug: "joy-fm", shows: { morning: "Joy Morning", day: "Soft & Lounge Hits", evening: "Sunset Chill", night: "Midnight Jazz & Soul" } },
-      { id: "radyoturkuvaz", rank: 30, name: "Radyo Turkuvaz", short: "TURKUVAZ", sub: "FM", category: "Türkçe Pop", freq: "93.2 MHz", bg: "linear-gradient(135deg, #0891b2, #164e63)", stream: "https://trkvz-radyolar.ercdn.net/radyoturkuvaz/playlist.m3u8", fallback: "https://trkvz-radyolar.ercdn.net/radyoturkuvaz/chunklist.m3u8", metaSlug: "radyo-turkuvaz", shows: { morning: "Turkuvaz Sabah", day: "Günün En İyileri", evening: "Turkuvaz Akşamı", night: "Turkuvaz Gece" } }
+      { id: "kralfm", rank: 1, name: "Kral FM", short: "KRAL", sub: "FM", category: "Arabesk & Halk", freq: "92.0 MHz", bg: "linear-gradient(135deg, #e11d48, #881337)", streams: ["https://dygedge2.radyotvonline.com/kralfm/playlist.m3u8", "https://ssldyg.radyotvonline.com/smil/smil:kralfm.smil/playlist.m3u8", "https://dygwebradio.radyotvonline.com/kralfm/playlist.m3u8"], metaSlug: "kral-fm", shows: { morning: "Mehmet'in Gezegeni", day: "Afrikalı Ali ile Gün Ortası", evening: "Kral Akşamlar", night: "Kral Gece Yayını" } },
+      { id: "trtfm", rank: 2, name: "TRT FM", short: "TRT", sub: "FM", category: "Türkçe Pop", freq: "91.4 MHz", bg: "linear-gradient(135deg, #ea580c, #9a3412)", streams: ["https://trt.radyotvonline.net/trt_fm.aac", "https://rd-trtfm.medya.trt.com.tr/master.m3u8"], metaSlug: "trt-fm", shows: { morning: "Sabah Kahvesi", day: "Günün İçinden Müzik", evening: "Akşam Sefası", night: "Gece Yolculuğu" } },
+      { id: "powerturk", rank: 3, name: "PowerTürk FM", short: "POWER", sub: "TÜRK", category: "Türkçe Pop", freq: "99.8 MHz", bg: "linear-gradient(135deg, #dc2626, #1e293b)", streams: ["https://live.powerapp.com.tr/powerturk/abr/playlist.m3u8", "https://listen.powerapp.com.tr/powerturk/mpeg/icecast.audio"], powerId: "powerturk", metaSlug: "powerturk-fm", shows: { morning: "PowerTürk Sabah", day: "En İyiler Kuşağı", evening: "Eve Dönüş", night: "PowerTürk Non-Stop" } },
+      { id: "superfm", rank: 4, name: "Süper FM", short: "SÜPER", sub: "FM", category: "Türkçe Pop", freq: "90.8 MHz", bg: "linear-gradient(135deg, #f59e0b, #b45309)", streams: ["https://playerservices.streamtheworld.com/api/livestream-redirect/SUPER_FMAAC.aac", "https://playerservices.streamtheworld.com/api/livestream-redirect/SUPER_FM.mp3"], karnavalId: 2, metaSlug: "super-fm", shows: { morning: "Süper Sabah", day: "Süper Hit Müzik", evening: "Süper Akşam", night: "Süper Gece Akışı" } },
+      { id: "radyo7", rank: 5, name: "Radyo 7", short: "RADYO", sub: "7", category: "Arabesk & Halk", freq: "104.6 MHz", bg: "linear-gradient(135deg, #b91c1c, #450a0a)", streams: ["https://moondigitaledge.radyotvonline.net/radyo7/playlist.m3u8", "https://moondigitalmaster.radyotvonline.net/radyo7/playlist.m3u8"], metaSlug: "radyo-7", shows: { morning: "Umut Öztürk ile Sabah", day: "Gönül Dostları", evening: "Talha Bora Öge - Gölge", night: "Gecenin Sesi" } },
+      { id: "slowturk", rank: 6, name: "Slow Türk", short: "SLOW", sub: "TÜRK", category: "Slow", freq: "95.3 MHz", bg: "linear-gradient(135deg, #db2777, #831843)", streams: ["https://radyo.duhnet.tv/slowturk", "https://radyo.duhnet.tv/ak_dtvh_slowturk/playlist.m3u8"], metaSlug: "slow-turk", shows: { morning: "Slow Sabah", day: "Aşk Şarkıları Kuşağı", evening: "Slow Akşamlar", night: "Geceye Slow Dokunuş" } },
+      { id: "kafaradyo", rank: 7, name: "Kafa Radyo", short: "KAFA", sub: "RADYO", category: "Türkçe Pop", freq: "89.6 MHz", bg: "linear-gradient(135deg, #0284c7, #1e3a8a)", streams: ["https://moondigitaledge.radyotvonline.net/kafaradyo/playlist.m3u8", "https://moondigitalmaster.radyotvonline.net/kafaradyo/playlist.m3u8"], metaSlug: "kafa-radyo", shows: { morning: "Nihat'la Sivrisinek", day: "Güçlü Mete ile Kafa", evening: "Zeki Kayahan Coşkun - Matrax", night: "Kafa Gece Müzik" } },
+      { id: "alemfm", rank: 8, name: "Alem FM", short: "ALEM", sub: "89.2", category: "Türkçe Pop", freq: "89.2 MHz", bg: "linear-gradient(135deg, #f97316, #c2410c)", streams: ["https://turkmedya.radyotvonline.net/alemfmaac", "https://turkmedya.radyotvonline.net/turkmedya/alemfm.stream/playlist.m3u8"], metaSlug: "alem-fm", shows: { morning: "Alem'de Sabah", day: "Günün Ritmi", evening: "Serdar Gökalp Show", night: "Alem Gece Akışı" } },
+      { id: "kralpop", rank: 9, name: "Kral Pop Radyo", short: "KRAL", sub: "POP", category: "Türkçe Pop", freq: "94.7 MHz", bg: "linear-gradient(135deg, #7c3aed, #4c1d95)", streams: ["https://dygedge2.radyotvonline.com/kralpop/playlist.m3u8", "https://ssldyg.radyotvonline.com/smil/smil:kralpop.smil/playlist.m3u8"], metaSlug: "kral-pop-radyo", shows: { morning: "Kral Pop Sabah", day: "Top 20 Hit Kuşağı", evening: "Pop Akşamı", night: "Kral Pop Gece" } },
+      { id: "bestfm", rank: 10, name: "Best FM", short: "BEST", sub: "FM", category: "Türkçe Pop", freq: "98.4 MHz", bg: "linear-gradient(135deg, #2563eb, #1d4ed8)", streams: ["https://bestfm.turkhosted.com/best/bestfm.stream/playlist.m3u8", "https://bestfm.radyotvonline.net/bestfmaac"], metaSlug: "best-fm", shows: { morning: "Uyanış Vakti", day: "Best Hit Müzik", evening: "Gazoz Ağacı", night: "Best Gece" } },
+      { id: "joyturk", rank: 11, name: "JoyTürk", short: "JOY", sub: "TÜRK", category: "Slow", freq: "89.0 MHz", bg: "linear-gradient(135deg, #0d9488, #115e59)", streams: ["https://playerservices.streamtheworld.com/api/livestream-redirect/JOY_TURKAAC.aac", "https://playerservices.streamtheworld.com/api/livestream-redirect/JOY_TURK.mp3"], karnavalId: 4, metaSlug: "joyturk", shows: { morning: "JoyTürk Sabah", day: "Akustik & Slow", evening: "Günün Yorgunluğu", night: "JoyTürk Gece" } },
+      { id: "showradyo", rank: 12, name: "Show Radyo", short: "SHOW", sub: "RADYO", category: "Türkçe Pop", freq: "89.8 MHz", bg: "linear-gradient(135deg, #e11d48, #4f46e5)", streams: ["https://showradyo.radyotvonline.net/showradyoaac", "https://showradyo.radyotvonline.net/showradyomp3"], metaSlug: "show-radyo", shows: { morning: "Show Sabah", day: "Hit Müzik Kuşağı", evening: "Show Akşam", night: "Show Gece" } },
+      { id: "radyod", rank: 13, name: "Radyo D", short: "RADYO", sub: "D", category: "Türkçe Pop", freq: "104.0 MHz", bg: "linear-gradient(135deg, #0284c7, #0369a1)", streams: ["https://radyo.duhnet.tv/radyod", "https://radyo.duhnet.tv/ak_dtvh_radyod/playlist.m3u8"], metaSlug: "radyo-d", shows: { morning: "Radyo D Sabah", day: "D'de Müzik", evening: "Trafik & Müzik", night: "Radyo D Gece" } },
+      { id: "powerfm", rank: 14, name: "Power FM", short: "POWER", sub: "FM 100", category: "Yabancı Müzik", freq: "100.0 MHz", bg: "linear-gradient(135deg, #ef4444, #0f172a)", streams: ["https://live.powerapp.com.tr/powerfm/abr/playlist.m3u8", "https://listen.powerapp.com.tr/powerfm/mpeg/icecast.audio"], powerId: "powerfm", metaSlug: "power-fm", shows: { morning: "Power Morning Show", day: "Global Hits", evening: "Power Drive Time", night: "Power Club Mix" } },
+      { id: "metrofm", rank: 15, name: "Metro FM", short: "METRO", sub: "FM", category: "Yabancı Müzik", freq: "97.2 MHz", bg: "linear-gradient(135deg, #06b6d4, #1e3a8a)", streams: ["https://playerservices.streamtheworld.com/api/livestream-redirect/METRO_FMAAC.aac", "https://playerservices.streamtheworld.com/api/livestream-redirect/METRO_FM.mp3"], karnavalId: 1, metaSlug: "metro-fm", shows: { morning: "Aragaz", day: "Metro Top 40", evening: "Metro Drive", night: "Metro Night Beats" } },
+      { id: "palfm", rank: 16, name: "Pal FM", short: "PAL", sub: "FM", category: "Türkçe Pop", freq: "99.2 MHz", bg: "linear-gradient(135deg, #ec4899, #831843)", streams: ["https://moondigitaledge.radyotvonline.net/palfm/playlist.m3u8", "https://moondigitalmaster.radyotvonline.net/palfm/playlist.m3u8", "https://palfm.radyotvonline.net/palfmaac"], metaSlug: "pal-fm", shows: { morning: "Pal FM Sabah", day: "Türkçe Pop Hitleri", evening: "Pal Akşam Trafiği", night: "Pal Gece Akışı" } },
+      { id: "radyoseymen", rank: 17, name: "Radyo Seymen", short: "SEYMEN", sub: "FM", category: "Arabesk & Halk", freq: "107.0 MHz", bg: "linear-gradient(135deg, #16a34a, #14532d)", streams: ["https://yayin.radyoseymen.com.tr:1070/stream", "https://yayin.radyoseymen.com.tr:1070/;stream.mp3"], metaSlug: "radyo-seymen", shows: { morning: "Anadolu Sabahı", day: "Oyun Havaları & Türküler", evening: "Seymen Akşamı", night: "Gece Türküleri" } },
+      { id: "cnnturk", rank: 18, name: "CNN Türk Radyo", short: "CNN", sub: "TÜRK", category: "Haber & Spor", freq: "92.5 MHz", bg: "linear-gradient(135deg, #dc2626, #7f1d1d)", streams: ["https://radyo.duhnet.tv/cnnturk", "https://radyo.duhnet.tv/ak_dtvh_cnnturk/playlist.m3u8"], metaSlug: "cnn-turk-radyo", shows: { morning: "Güne Merhaba Haber", day: "Gün İçi Gündem", evening: "Ana Haber & Tarafsız Bölge", night: "Gece Bülteni" } },
+      { id: "ntvradyo", rank: 19, name: "NTV Radyo", short: "NTV", sub: "RADYO", category: "Haber & Spor", freq: "102.8 MHz", bg: "linear-gradient(135deg, #1e40af, #0f172a)", streams: ["https://dygedge2.radyotvonline.com/ntvradyo/playlist.m3u8", "https://ssldyg.radyotvonline.com/smil/smil:ntvradyo.smil/playlist.m3u8"], metaSlug: "ntv-radyo", shows: { morning: "Sabah Haberleri", day: "Dünya ve Ekonomi", evening: "Akşam Bülteni", night: "Kültür & Gece Bülteni" } },
+      { id: "virginradio", rank: 20, name: "Virgin Radio TR", short: "VIRGIN", sub: "RADIO", category: "Yabancı Müzik", freq: "106.2 MHz", bg: "linear-gradient(135deg, #be123c, #18181b)", streams: ["https://playerservices.streamtheworld.com/api/livestream-redirect/VIRGIN_RADIOAAC.aac", "https://playerservices.streamtheworld.com/api/livestream-redirect/VIRGIN_RADIO.mp3"], karnavalId: 5, metaSlug: "virgin-radio", shows: { morning: "Mesut Süre ile Rabarba", day: "Virgin Hit List", evening: "Evening Rock & Pop", night: "Virgin Late Night" } },
+      { id: "number1fm", rank: 21, name: "Number1 FM", short: "NR1", sub: "FM", category: "Yabancı Müzik", freq: "102.4 MHz", bg: "linear-gradient(135deg, #4f46e5, #1e1b4b)", streams: ["https://n10101m.mediatriple.net/videoonlylive/mtkgeuihrlfwlive/u_stream_5c9e2f95dcb16_1/playlist.m3u8", "https://n10101m.mediatriple.net/numberone"], metaSlug: "number-one-fm", shows: { morning: "NR1 Morning", day: "NR1 Global Chart", evening: "NR1 Sunset", night: "NR1 Club" } },
+      { id: "number1turk", rank: 22, name: "Number1 Türk FM", short: "NR1", sub: "TÜRK", category: "Türkçe Pop", freq: "98.6 MHz", bg: "linear-gradient(135deg, #e11d48, #311042)", streams: ["https://n10101m.mediatriple.net/videoonlylive/mtkgeuihrlfwlive/u_stream_5c9e30152a288_1/playlist.m3u8", "https://n10101m.mediatriple.net/numberoneturk"], metaSlug: "number-one-turk", shows: { morning: "NR1 Türk Sabah", day: "Türkçe Hit Akış", evening: "NR1 Türk Akşam", night: "NR1 Türk Gece" } },
+      { id: "palnostalji", rank: 23, name: "Pal Nostalji", short: "PAL", sub: "NOSTALJİ", category: "Slow", freq: "99.0 MHz", bg: "linear-gradient(135deg, #d97706, #78350f)", streams: ["https://moondigitaledge.radyotvonline.net/palnostalji/playlist.m3u8", "https://moondigitalmaster.radyotvonline.net/palnostalji/playlist.m3u8", "https://palnostalji.radyotvonline.net/palnostaljiaac"], metaSlug: "pal-nostalji", shows: { morning: "70'ler 80'ler Sabah", day: "Unutulmayan 90'lar", evening: "Nostalji Akşamı", night: "Eski Dostlar Kuşağı" } },
+      { id: "palstation", rank: 24, name: "Pal Station", short: "PAL", sub: "STATION", category: "Yabancı Müzik", freq: "106.0 MHz", bg: "linear-gradient(135deg, #9333ea, #3b0764)", streams: ["https://moondigitaledge.radyotvonline.net/palstation/playlist.m3u8", "https://moondigitalmaster.radyotvonline.net/palstation/playlist.m3u8", "https://palstation.radyotvonline.net/palstationaac"], metaSlug: "pal-station", shows: { morning: "Station Morning", day: "Dance & Pop Hits", evening: "Drive Time Mix", night: "Night Club Session" } },
+      { id: "paldoga", rank: 25, name: "Pal Doğa", short: "PAL", sub: "DOĞA", category: "Arabesk & Halk", freq: "106.6 MHz", bg: "linear-gradient(135deg, #15803d, #052e16)", streams: ["https://moondigitaledge.radyotvonline.net/paldoga/playlist.m3u8", "https://moondigitalmaster.radyotvonline.net/paldoga/playlist.m3u8", "https://paldoga.radyotvonline.net/paldogaaac"], metaSlug: "pal-doga", shows: { morning: "Anadolu Ezgileri", day: "Türkülerle Gün Ortası", evening: "Yörelerimizden Sesler", night: "Gece Türkü Kuşağı" } },
+      { id: "palorient", rank: 26, name: "Pal Orient", short: "PAL", sub: "ORIENT", category: "Arabesk & Halk", freq: "Dijital", bg: "linear-gradient(135deg, #b45309, #451a03)", streams: ["https://moondigitaledge.radyotvonline.net/palorient/playlist.m3u8", "https://moondigitalmaster.radyotvonline.net/palorient/playlist.m3u8"], metaSlug: "pal-orient", shows: { morning: "Orient Sabah", day: "Ortadoğu & Oryantal Ritmi", evening: "Orient Akşamları", night: "Gece Oryantal" } },
+      { id: "radyoviva", rank: 27, name: "Radyo Viva", short: "RADYO", sub: "VİVA", category: "Türkçe Pop", freq: "90.0 MHz", bg: "linear-gradient(135deg, #059669, #064e3b)", streams: ["https://radyoviva.radyotvonline.net/radyovivaaac", "https://radyoviva.radyotvonline.net/radyovivamp3"], metaSlug: "radyo-viva", shows: { morning: "Viva Sabah", day: "Türkçe Müziğin Kalbi", evening: "Viva Akşam", night: "Viva Gece" } },
+      { id: "baba", rank: 28, name: "Baba Radyo", short: "BABA", sub: "RADYO", category: "Arabesk & Halk", freq: "105.6 MHz", bg: "linear-gradient(135deg, #991b1b, #1c1917)", streams: ["https://babaradyo.turkhosted.com/baba/babaradyo.stream/playlist.m3u8", "https://babaradyo.radyotvonline.net/babaradyoaac"], metaSlug: "baba-radyo", shows: { morning: "Baba Sabah", day: "Damar & Arabesk Klasikleri", evening: "Baba Akşamlar", night: "Gece Yarısı Damar" } },
+      { id: "damarfm", rank: 29, name: "Damar FM", short: "DAMAR", sub: "FM", category: "Arabesk & Halk", freq: "Dijital", bg: "linear-gradient(135deg, #7f1d1d, #090d16)", streams: ["https://yayin.damarfm.com:8080/stream", "https://yayin.damarfm.com:8080/;stream.mp3"], metaSlug: "damar-fm", shows: { morning: "Güne Damar Başlangıç", day: "Arabesk Şöleni", evening: "İstek Saatleri", night: "Gece Damar Kuşağı" } },
+      { id: "trthaber", rank: 30, name: "TRT Haber Radyo", short: "TRT", sub: "HABER", category: "Haber & Spor", freq: "95.0 MHz", bg: "linear-gradient(135deg, #b91c1c, #1e293b)", streams: ["https://trt.radyotvonline.net/trt_haber.aac", "https://rd-trthaber.medya.trt.com.tr/master.m3u8"], metaSlug: "trt-haber-radyo", shows: { morning: "Sabah Gündemi", day: "Haber Merkezi", evening: "Ana Haber Bülteni", night: "Gece Haber Kuşağı" } },
+      { id: "aspor", rank: 31, name: "A Spor Radyo", short: "A SPOR", sub: "RADYO", category: "Haber & Spor", freq: "93.0 MHz", bg: "linear-gradient(135deg, #dc2626, #111827)", streams: ["https://trkvz-radyolar.ercdn.net/asporradyo/playlist.m3u8", "https://trkvz-radyolar.ercdn.net/asporradyo/chunklist.m3u8"], metaSlug: "a-spor-radyo", shows: { morning: "Sabah Sporu", day: "Spor Ajansı", evening: "Takım Oyunu", night: "Son Sayfa" } },
+      { id: "joyfm", rank: 32, name: "Joy FM", short: "JOY", sub: "FM", category: "Slow", freq: "100.6 MHz", bg: "linear-gradient(135deg, #0ea5e9, #1e3a8a)", streams: ["https://playerservices.streamtheworld.com/api/livestream-redirect/JOY_FMAAC.aac", "https://playerservices.streamtheworld.com/api/livestream-redirect/JOY_FM.mp3"], karnavalId: 3, metaSlug: "joy-fm", shows: { morning: "Joy Morning", day: "Soft & Lounge Hits", evening: "Sunset Chill", night: "Midnight Jazz & Soul" } },
+      { id: "radyoturkuvaz", rank: 33, name: "Radyo Turkuvaz", short: "TURKUVAZ", sub: "FM", category: "Türkçe Pop", freq: "93.2 MHz", bg: "linear-gradient(135deg, #0891b2, #164e63)", streams: ["https://trkvz-radyolar.ercdn.net/radyoturkuvaz/playlist.m3u8", "https://trkvz-radyolar.ercdn.net/radyoturkuvaz/chunklist.m3u8"], metaSlug: "radyo-turkuvaz", shows: { morning: "Turkuvaz Sabah", day: "Günün En İyileri", evening: "Turkuvaz Akşamı", night: "Turkuvaz Gece" } }
     ];
 
     let currentStation = STATIONS[0];
@@ -764,6 +764,13 @@
 
     const audio = document.getElementById("audioPlayer");
     audio.volume = 0.90;
+
+    function playById(id) {
+      const station = STATIONS.find(s => s.id === id);
+      if (station) {
+        loadAndPlay(station, 0);
+      }
+    }
 
     function getCurrentShowName(station) {
       const hour = new Date().getHours();
@@ -811,7 +818,7 @@
       document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       document.getElementById("listHeading").textContent =
-        cat === "Tümü" ? "Türkiye En Çok Dinlenen Top 30" :
+        cat === "Tümü" ? "Türkiye En Çok Dinlenen İstasyonlar" :
         cat === "Favoriler" ? "Favori İstasyonların" : `${cat} İstasyonları`;
       renderStations();
     }
@@ -862,7 +869,6 @@
         setTrackInfo("Yayın bilgisi güncelleniyor...", `${st.name} sunucusuna bağlanılıyor`);
       }
 
-      // 1. PowerApp API
       if (st.powerId) {
         try {
           const r = await fetch(`https://api.powerapp.com.tr/api/v2/radios/${st.powerId}/onair`);
@@ -880,7 +886,6 @@
         } catch (e) {}
       }
 
-      // 2. Karnaval API
       if (st.karnavalId) {
         try {
           const r = await fetch(`https://api.karnaval.com/v2/stations/${st.karnavalId}/nowplaying`);
@@ -898,7 +903,6 @@
         } catch (e) {}
       }
 
-      // 3. Canlı Metadata Proxy
       const endpoints = [
         `https://api.allorigins.win/get?url=${encodeURIComponent(`https://www.canliradyodinle.fm/ajax/nowplaying.php?radyo=${st.metaSlug}`)}`,
         `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(`https://radyodinle.fm/api/nowplaying/${st.metaSlug}`)}`
@@ -966,15 +970,22 @@
       }
     }
 
-    function loadAndPlay(station, useFallback = false) {
+    function loadAndPlay(station, streamIndex = 0) {
       currentStation = station;
       updatePlayerUI(station);
       renderStations();
 
-      const streamUrl = useFallback && station.fallback ? station.fallback : station.stream;
-      setStatus("BAĞLANIYOR...", true);
+      const streamList = station.streams || [];
+      const streamUrl = streamList[streamIndex];
+      if (!streamUrl) {
+        setStatus("YAYIN BULUNAMADI", false);
+        setTrackInfo("Yayın akışına ulaşılamadı", "Lütfen başka bir kanal seçin");
+        return;
+      }
+
+      setStatus(streamIndex > 0 ? `YEDEK HAT (${streamIndex + 1})...` : "BAĞLANIYOR...", true);
       setProgramName(getCurrentShowName(station));
-      setTrackInfo(`${station.name} — Canlı Yayın`, "Şarkıcı ve şarkı bilgisi alınıyor...");
+      setTrackInfo(`${station.name} — Canlı Yayın`, "Yayın akışı kuruluyor...");
 
       if (hls) {
         hls.destroy();
@@ -984,6 +995,15 @@
 
       audio.pause();
       audio.removeAttribute("src");
+
+      const tryNextStream = () => {
+        if (streamIndex + 1 < streamList.length) {
+          loadAndPlay(station, streamIndex + 1);
+        } else {
+          setStatus("YAYIN HATASI", false);
+          setTrackInfo("Bağlantı kurulamadı", "Sunucu geçici olarak yanıt vermiyor");
+        }
+      };
 
       if (streamUrl.includes(".m3u8") && window.Hls && Hls.isSupported()) {
         hls = new Hls({ startLevel: -1, capLevelToPlayerSize: false });
@@ -1018,15 +1038,13 @@
         });
 
         hls.on(Hls.Events.ERROR, (e, data) => {
-          if (data.fatal && !useFallback && station.fallback) {
-            loadAndPlay(station, true);
-          } else if (data.fatal) {
-            setStatus("YAYIN HATASI", false);
-            setTrackInfo("Bağlantı kurulamadı", "Başka bir kanal deneyebilirsiniz");
+          if (data.fatal) {
+            tryNextStream();
           }
         });
       } else {
         audio.src = streamUrl;
+        audio.onerror = () => tryNextStream();
         audio.play()
           .then(() => {
             setStatus("CANLI YAYINDA", true);
@@ -1034,11 +1052,7 @@
             refreshNowPlaying(false);
           })
           .catch(() => {
-            if (!useFallback && station.fallback) {
-              loadAndPlay(station, true);
-            } else {
-              setStatus("DOKUNUP BAŞLAT", false);
-            }
+            tryNextStream();
           });
       }
 
@@ -1062,7 +1076,7 @@
         setStatus("DURAKLATILDI", false);
       } else {
         if (!audio.src && !hls) {
-          loadAndPlay(currentStation);
+          loadAndPlay(currentStation, 0);
         } else {
           audio.play().then(() => {
             setStatus("CANLI YAYINDA", true);
@@ -1074,12 +1088,12 @@
 
     function prevStation() {
       const idx = STATIONS.findIndex(s => s.id === currentStation.id);
-      loadAndPlay(STATIONS[(idx - 1 + STATIONS.length) % STATIONS.length]);
+      loadAndPlay(STATIONS[(idx - 1 + STATIONS.length) % STATIONS.length], 0);
     }
 
     function nextStation() {
       const idx = STATIONS.findIndex(s => s.id === currentStation.id);
-      loadAndPlay(STATIONS[(idx + 1) % STATIONS.length]);
+      loadAndPlay(STATIONS[(idx + 1) % STATIONS.length], 0);
     }
 
     function setVolume(val) {
@@ -1141,7 +1155,7 @@
           const isFav = favorites.includes(st.id);
           const isCurrent = currentStation.id === st.id;
           return `
-            <div class="radio-card ${isCurrent ? "active-station" : ""}" onclick='loadAndPlay(${JSON.stringify(st)})'>
+            <div class="radio-card ${isCurrent ? "active-station" : ""}" onclick="playById('${st.id}')">
               <span class="rank-badge ${st.rank <= 3 ? "top3" : ""}">#${st.rank}</span>
               <button class="fav-btn ${isFav ? "is-fav" : ""}" onclick="toggleFavorite(event, '${st.id}')" title="Favorilere Ekle">♥</button>
               <div class="station-icon" style="background: ${st.bg};">
