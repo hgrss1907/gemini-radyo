@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#090d16" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Gemini Radyo — Canlı Yayın</title>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+  <style>
+    :root {
+      --bg-main: #090d16;
+      --bg-card: rgba(22, 30, 49, 0.72);
+      --bg-card-hover: rgba(32, 44, 71, 0.9);
+      --border-glass: rgba(255, 255, 255, 0.09);
+      --accent-cyan: #00f0ff;
+      --accent-pink: #ff2a85;
+      --accent-purple: #8b5cf6;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top right, #171e36 0%, var(--bg-main) 55%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding-bottom: 40px;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      padding: 4px 2px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-pink));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+      color: #090d16;
+      box-shadow: 0 0 18px rgba(0, 240, 255, 0.4);
+    }
+
+    .brand h1 {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    .live-badge-top {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(0, 240, 255, 0.12);
+      color: var(--accent-cyan);
+      border: 1px solid rgba(0, 240, 255, 0.3);
+    }
+
+    /* Sticky Player Card */
+    .player-card {
+      position: sticky;
+      top: 10px;
+      z-index: 50;
+      background: rgba(14, 20, 35, 0.88);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), 0 0 20px rgba(255, 42, 133, 0.15);
+      border-radius: 20px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+    }
+
+    .player-top {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .player-logo {
+      width: 58px;
+      height: 58px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 14px;
+      text-align: center;
+      padding: 4px;
+      color: #fff;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+      position: relative;
+    }
+
+    .player-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .player-status-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 3px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #64748b;
+    }
+
+    .status-dot.playing {
+      background: #ef4444;
+      box-shadow: 0 0 8px #ef4444;
+      animation: pulse 1.3s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.25); }
+    }
+
+    .status-text {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--accent-cyan);
+    }
+
+    .player-title {
+      font-size: 17px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .player-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .player-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ctrl-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid var(--border-glass);
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+      font-size: 15px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.2s;
+    }
+
+    .ctrl-btn:active {
+      transform: scale(0.92);
+    }
+
+    .play-main-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, var(--accent-cyan), #0ea5e9);
+      color: #06101d;
+      font-size: 19px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 18px rgba(0, 240, 255, 0.45);
+      transition: 0.2s;
+    }
+
+    .play-main-btn:active {
+      transform: scale(0.92);
+    }
+
+    .volume-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .volume-row span {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent-cyan);
+      height: 4px;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    /* Search & Filter */
+    .search-box {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border-glass);
+      background: rgba(15, 23, 42, 0.8);
+      color: #fff;
+      font-size: 14px;
+      margin-bottom: 12px;
+      outline: none;
+    }
+
+    .search-box:focus {
+      border-color: var(--accent-cyan);
+    }
+
+    .categories {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+      scrollbar-width: none;
+    }
+
+    .categories::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-btn {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-glass);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .cat-btn.active {
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.2), rgba(255, 42, 133, 0.2));
+      border-color: var(--accent-cyan);
+      color: #fff;
+    }
+
+    /* Grid */
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .section-header h2 {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .section-header span {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .radio-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .radio-grid {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 14px;
+      }
+    }
+
+    .radio-card {
+      position: relative;
+      background: var(--bg-card);
+      border: 1px solid var(--border-glass);
+      border-radius: 16px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.18s, border-color 0.2s, background 0.2s;
+    }
+
+    .radio-card:hover {
+      background: var(--bg-card-hover);
+    }
+
+    .radio-card:active {
+      transform: scale(0.96);
+    }
+
+    .radio-card.active-station {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 18px rgba(0, 240, 255, 0.25);
+      background: rgba(24, 38, 66, 0.92);
+    }
+
+    .rank-badge {
+      position: absolute;
+      top: 7px;
+      left: 7px;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(9, 13, 22, 0.85);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      z-index: 2;
+    }
+
+    .rank-badge.top3 {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #090d16;
+      border: none;
+    }
+
+    .fav-btn {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(9, 13, 22, 0.72);
+      color: #94a3b8;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 3;
+    }
+
+    .fav-btn.is-fav {
+      color: #ff2a85;
+      background: rgba(255, 42, 133, 0.18);
+    }
+
+    .station-icon {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 15px;
+      line-height: 1.15;
+      padding: 8px;
+      margin-bottom: 8px;
+      color: #fff;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+      letter-spacing: -0.2px;
+    }
+
+    .station-icon small {
+      font-size: 10px;
+      font-weight: 600;
+      opacity: 0.9;
+      margin-top: 3px;
+      letter-spacing: 0.5px;
+    }
+
+    .station-name {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .station-cat {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--text-muted);
+      background: var(--bg-card);
+      border-radius: 16px;
+      border: 1px dashed var(--border-glass);
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-icon">G</div>
+        <h1>Gemini Radyo</h1>
+      </div>
+      <div class="live-badge-top">19 CANLI KANAL</div>
+    </header>
+
+    <!-- Canlı Oynatıcı -->
+    <div class="player-card">
+      <div class="player-top">
+        <div id="playerLogo" class="player-logo" style="background: linear-gradient(135deg, #e11d48, #be123c);">
+          KRAL FM
+        </div>
+        <div class="player-info">
+          <div class="player-status-row">
+            <span id="statusDot" class="status-dot"></span>
+            <span id="statusText" class="status-text">YAYINA HAZIR</span>
+          </div>
+          <div id="playerTitle" class="player-title">Kral FM</div>
+          <div id="playerSub" class="player-sub">#1 En Çok Dinlenen • Arabesk</div>
+        </div>
+        <div class="player-controls">
+          <button class="ctrl-btn" onclick="prevStation()" title="Önceki İstasyon">⏮</button>
+          <button id="playPauseBtn" class="play-main-btn" onclick="togglePlay()" title="Oynat / Durdur">▶</button>
+          <button class="ctrl-btn" onclick="nextStation()" title="Sonraki İstasyon">⏭</button>
+        </div>
+      </div>
+      <div class="volume-row">
+        <span>🔈</span>
+        <input id="volumeSlider" type="range" min="0" max="1" step="0.02" value="0.85" oninput="setVolume(this.value)" />
+        <span>🔊</span>
+      </div>
+    </div>
+
+    <!-- Arama ve Kategoriler -->
+    <input type="text" id="searchInput" class="search-box" placeholder="Radyo adı veya tür ara..." oninput="renderStations()" />
+
+    <div class="categories" id="categoryBar">
+      <button class="cat-btn active" data-cat="Tümü" onclick="selectCategory('Tümü', this)">Tümü (19)</button>
+      <button class="cat-btn" data-cat="Favoriler" onclick="selectCategory('Favoriler', this)">❤️ Favorilerim</button>
+      <button class="cat-btn" data-cat="Türkçe Pop" onclick="selectCategory('Türkçe Pop', this)">Türkçe Pop</button>
+      <button class="cat-btn" data-cat="Arabesk & Halk" onclick="selectCategory('Arabesk & Halk', this)">Arabesk & Halk</button>
+      <button class="cat-btn" data-cat="Slow" onclick="selectCategory('Slow', this)">Slow</button>
+      <button class="cat-btn" data-cat="Yabancı Müzik" onclick="selectCategory('Yabancı Müzik', this)">Yabancı Müzik</button>
+      <button class="cat-btn" data-cat="Haber" onclick="selectCategory('Haber', this)">Haber</button>
+    </div>
+
+    <div class="section-header">
+      <h2 id="listHeading">En Çok Dinlenenler Sıralaması</h2>
+      <span id="countLabel">19 istasyon</span>
+    </div>
+
+    <div id="radioGrid" class="radio-grid"></div>
+  </div>
+
+  <audio id="audioPlayer" preload="none"></audio>
+
+  <script>
+    const STATIONS = [
+      // Türkiye'de En Çok Dinlenen İlk 15 Radyo (Popülerlik Sırasına Göre)
+      {
+        id: "kralfm",
+        rank: 1,
+        name: "Kral FM",
+        short: "KRAL",
+        sub: "FM",
+        category: "Arabesk & Halk",
+        freq: "92.0 MHz",
+        bg: "linear-gradient(135deg, #e11d48, #881337)",
+        stream: "https://ssldyg.radyotvonline.com/smil/smil:kralfm.smil/playlist.m3u8",
+        fallback: "https://dygedge2.radyotvonline.com/kralfm/playlist.m3u8"
+      },
+      {
+        id: "trtfm",
+        rank: 2,
+        name: "TRT FM",
+        short: "TRT",
+        sub: "FM",
+        category: "Türkçe Pop",
+        freq: "91.4 MHz",
+        bg: "linear-gradient(135deg, #ea580c, #9a3412)",
+        stream: "https://trt.radyotvonline.net/trt_fm.aac",
+        fallback: "https://rd-trtfm.medya.trt.com.tr/master.m3u8"
+      },
+      {
+        id: "powerturk",
+        rank: 3,
+        name: "PowerTürk FM",
+        short: "POWER",
+        sub: "TÜRK",
+        category: "Türkçe Pop",
+        freq: "99.8 MHz",
+        bg: "linear-gradient(135deg, #dc2626, #1e293b)",
+        stream: "https://live.powerapp.com.tr/powerturk/abr/playlist.m3u8",
+        fallback: "https://listen.powerapp.com.tr/powerturk/mpeg/icecast.audio"
+      },
+      {
+        id: "superfm",
+        rank: 4,
+        name: "Süper FM",
+        short: "SÜPER",
+        sub: "FM",
+        category: "Türkçe Pop",
+        freq: "90.8 MHz",
+        bg: "linear-gradient(135deg, #f59e0b, #b45309)",
+        stream: "https://playerservices.streamtheworld.com/api/livestream-redirect/SUPER_FMAAC.aac",
+        fallback: "https://playerservices.streamtheworld.com/api/livestream-redirect/SUPER_FM.mp3"
+      },
+      {
+        id: "radyo7",
+        rank: 5,
+        name: "Radyo 7",
+        short: "RADYO",
+        sub: "7",
+        category: "Arabesk & Halk",
+        freq: "104.6 MHz",
+        bg: "linear-gradient(135deg, #b91c1c, #450a0a)",
+        stream: "https://moondigitaledge.radyotvonline.net/radyo7/playlist.m3u8",
+        fallback: "https://moondigitalmaster.radyotvonline.net/radyo7/playlist.m3u8"
+      },
+      {
+        id: "slowturk",
+        rank: 6,
+        name: "Slow Türk",
+        short: "SLOW",
+        sub: "TÜRK",
+        category: "Slow",
+        freq: "95.3 MHz",
+        bg: "linear-gradient(135deg, #db2777, #831843)",
+        stream: "https://radyo.duhnet.tv/slowturk",
+        fallback: "https://radyo.duhnet.tv/ak_dtvh_slowturk/playlist.m3u8"
+      },
+      {
+        id: "kafaradyo",
+        rank: 7,
+        name: "Kafa Radyo",
+        short: "KAFA",
+        sub: "RADYO",
+        category: "Türkçe Pop",
+        freq: "89.6 MHz",
+        bg: "linear-gradient(135deg, #0284c7, #1e3a8a)",
+        stream: "https://moondigitaledge.radyotvonline.net/kafaradyo/playlist.m3u8",
+        fallback: "https://moondigitalmaster.radyotvonline.net/kafaradyo/playlist.m3u8"
+      },
+      {
+        id: "alemfm",
+        rank: 8,
+        name: "Alem FM",
+        short: "ALEM",
+        sub: "89.2",
+        category: "Türkçe Pop",
+        freq: "89.2 MHz",
+        bg: "linear-gradient(135deg, #f97316, #c2410c)",
+        stream: "https://turkmedya.radyotvonline.net/alemfmaac",
+        fallback: "https://turkmedya.radyotvonline.net/turkmedya/alemfm.stream/playlist.m3u8"
+      },
+      {
+        id: "kralpop",
+        rank: 9,
+        name: "Kral Pop Radyo",
+        short: "KRAL",
+        sub: "POP",
+        category: "Türkçe Pop",
+        freq: "94.7 MHz",
+        bg: "linear-gradient(135deg, #7c3aed, #4c1d95)",
+        stream: "https://ssldyg.radyotvonline.com/smil/smil:kralpop.smil/playlist.m3u8",
+        fallback: "https://dygedge2.radyotvonline.com/kralpop/playlist.m3u8"
+      },
+      {
+        id: "bestfm",
+        rank: 10,
+        name: "Best FM",
+        short: "BEST",
+        sub: "FM",
+        category: "Türkçe Pop",
+        freq: "98.4 MHz",
+        bg: "linear-gradient(135deg, #2563eb, #1d4ed8)",
+        stream: "https://bestfm.turkhosted.com/best/bestfm.stream/playlist.m3u8",
+        fallback: "https://46.20.7.126/bestfmmp3"
+      },
+      {
+        id: "joyturk",
+        rank: 11,
+        name: "JoyTürk",
+        short: "JOY",
+        sub: "TÜRK",
+        category: "Slow",
+        freq: "89.0 MHz",
+        bg: "linear-gradient(135deg, #0d9488, #115e59)",
+        stream: "https://playerservices.streamtheworld.com/api/livestream-redirect/JOY_TURKAAC.aac",
+        fallback: "https://playerservices.streamtheworld.com/api/livestream-redirect/JOY_TURK.mp3"
+      },
+      {
+        id: "showradyo",
+        rank: 12,
+        name: "Show Radyo",
+        short: "SHOW",
+        sub: "RADYO",
+        category: "Türkçe Pop",
+        freq: "89.8 MHz",
+        bg: "linear-gradient(135deg, #e11d48, #4f46e5)",
+        stream: "https://showradyo.radyotvonline.net/showradyoaac",
+        fallback: "https://showradyo.radyotvonline.net/showradyomp3"
+      },
+      {
+        id: "radyod",
+        rank: 13,
+        name: "Radyo D",
+        short: "RADYO",
+        sub: "D",
+        category: "Türkçe Pop",
+        freq: "104.0 MHz",
+        bg: "linear-gradient(135deg, #0284c7, #0369a1)",
+        stream: "https://radyo.duhnet.tv/radyod",
+        fallback: "https://radyo.duhnet.tv/ak_dtvh_radyod/playlist.m3u8"
+      },
+      {
+        id: "cnnturk",
+        rank: 14,
+        name: "CNN Türk Radyo",
+        short: "CNN",
+        sub: "TÜRK",
+        category: "Haber",
+        freq: "92.5 MHz",
+        bg: "linear-gradient(135deg, #dc2626, #7f1d1d)",
+        stream: "https://radyo.duhnet.tv/cnnturk",
+        fallback: "https://radyo.duhnet.tv/ak_dtvh_cnnturk/playlist.m3u8"
+      },
+      {
+        id: "radyoseymen",
+        rank: 15,
+        name: "Radyo Seymen",
+        short: "SEYMEN",
+        sub: "FM",
+        category: "Arabesk & Halk",
+        freq: "107.0 MHz",
+        bg: "linear-gradient(135deg, #16a34a, #14532d)",
+        stream: "https://yayin.radyoseymen.com.tr:1070/stream",
+        fallback: "https://yayin.radyoseymen.com.tr:1070/;stream.mp3"
+      },
+
+      // Türkiye'de Yayın Yapan En Çok Dinlenen 4 Yabancı Müzik Radyosu
+      {
+        id: "powerfm",
+        rank: 16,
+        name: "Power FM",
+        short: "POWER",
+        sub: "FM 100",
+        category: "Yabancı Müzik",
+        freq: "100.0 MHz",
+        bg: "linear-gradient(135deg, #ef4444, #0f172a)",
+        stream: "https://live.powerapp.com.tr/powerfm/abr/playlist.m3u8",
+        fallback: "https://listen.powerapp.com.tr/powerfm/mpeg/icecast.audio"
+      },
+      {
+        id: "metrofm",
+        rank: 17,
+        name: "Metro FM",
+        short: "METRO",
+        sub: "FM",
+        category: "Yabancı Müzik",
+        freq: "97.2 MHz",
+        bg: "linear-gradient(135deg, #06b6d4, #1e3a8a)",
+        stream: "https://playerservices.streamtheworld.com/api/livestream-redirect/METRO_FMAAC.aac",
+        fallback: "https://playerservices.streamtheworld.com/api/livestream-redirect/METRO_FM.mp3"
+      },
+      {
+        id: "virginradio",
+        rank: 18,
+        name: "Virgin Radio TR",
+        short: "VIRGIN",
+        sub: "RADIO",
+        category: "Yabancı Müzik",
+        freq: "106.2 MHz",
+        bg: "linear-gradient(135deg, #be123c, #18181b)",
+        stream: "https://playerservices.streamtheworld.com/api/livestream-redirect/VIRGIN_RADIOAAC.aac",
+        fallback: "https://playerservices.streamtheworld.com/api/livestream-redirect/VIRGIN_RADIO.mp3"
+      },
+      {
+        id: "number1fm",
+        rank: 19,
+        name: "Number1 FM",
+        short: "NR1",
+        sub: "FM",
+        category: "Yabancı Müzik",
+        freq: "102.4 MHz",
+        bg: "linear-gradient(135deg, #4f46e5, #1e1b4b)",
+        stream: "https://n10101m.mediatriple.net/videoonlylive/mtkgeuihrlfwlive/u_stream_5c9e2f95dcb16_1/playlist.m3u8",
+        fallback: "https://n10101m.mediatriple.net/numberone"
+      }
+    ];
+
+    let currentStation = STATIONS[0];
+    let currentCategory = "Tümü";
+    let favorites = JSON.parse(localStorage.getItem("gemini_radyo_favs") || "[]");
+    let hls = null;
+    let isPlaying = false;
+
+    const audio = document.getElementById("audioPlayer");
+    audio.volume = 0.85;
+
+    function saveFavorites() {
+      localStorage.setItem("gemini_radyo_favs", JSON.stringify(favorites));
+    }
+
+    function toggleFavorite(event, id) {
+      event.stopPropagation();
+      if (favorites.includes(id)) {
+        favorites = favorites.filter(f => f !== id);
+      } else {
+        favorites.push(id);
+      }
+      saveFavorites();
+      renderStations();
+    }
+
+    function selectCategory(cat, btn) {
+      currentCategory = cat;
+      document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("listHeading").textContent =
+        cat === "Tümü" ? "En Çok Dinlenenler Sıralaması" :
+        cat === "Favoriler" ? "Favori İstasyonların" : `${cat} İstasyonları`;
+      renderStations();
+    }
+
+    function setStatus(text, playingState) {
+      document.getElementById("statusText").textContent = text;
+      const dot = document.getElementById("statusDot");
+      const btn = document.getElementById("playPauseBtn");
+      isPlaying = playingState;
+      if (playingState) {
+        dot.classList.add("playing");
+        btn.textContent = "⏸";
+      } else {
+        dot.classList.remove("playing");
+        btn.textContent = "▶";
+      }
+    }
+
+    function loadAndPlay(station, useFallback = false) {
+      currentStation = station;
+      updatePlayerUI(station);
+      renderStations();
+
+      const streamUrl = useFallback && station.fallback ? station.fallback : station.stream;
+      setStatus("BAĞLANIYOR...", true);
+
+      if (hls) {
+        hls.destroy();
+        hls = null;
+      }
+
+      audio.pause();
+      audio.removeAttribute("src");
+
+      if (streamUrl.includes(".m3u8") && window.Hls && Hls.isSupported()) {
+        hls = new Hls();
+        hls.loadSource(streamUrl);
+        hls.attachMedia(audio);
+        hls.on(Hls.Events.MANIFEST_PARSED, () => {
+          audio.play().then(() => setStatus("CANLI YAYINDA", true)).catch(() => setStatus("DOKUNUP BAŞLAT", false));
+        });
+        hls.on(Hls.Events.ERROR, (e, data) => {
+          if (data.fatal && !useFallback && station.fallback) {
+            loadAndPlay(station, true);
+          } else if (data.fatal) {
+            setStatus("YAYIN HATASI", false);
+          }
+        });
+      } else {
+        audio.src = streamUrl;
+        audio.play()
+          .then(() => setStatus("CANLI YAYINDA", true))
+          .catch(() => {
+            if (!useFallback && station.fallback) {
+              loadAndPlay(station, true);
+            } else {
+              setStatus("DOKUNUP BAŞLAT", false);
+            }
+          });
+      }
+    }
+
+    function updatePlayerUI(station) {
+      const logo = document.getElementById("playerLogo");
+      logo.style.background = station.bg;
+      logo.innerHTML = `${station.short}<br>${station.sub}`;
+      document.getElementById("playerTitle").textContent = station.name;
+      document.getElementById("playerSub").textContent = `#${station.rank} • ${station.freq} • ${station.category}`;
+    }
+
+    function togglePlay() {
+      if (isPlaying) {
+        audio.pause();
+        setStatus("DURAKLATILDI", false);
+      } else {
+        if (!audio.src && !hls) {
+          loadAndPlay(currentStation);
+        } else {
+          audio.play().then(() => setStatus("CANLI YAYINDA", true));
+        }
+      }
+    }
+
+    function prevStation() {
+      const idx = STATIONS.findIndex(s => s.id === currentStation.id);
+      const prev = STATIONS[(idx - 1 + STATIONS.length) % STATIONS.length];
+      loadAndPlay(prev);
+    }
+
+    function nextStation() {
+      const idx = STATIONS.findIndex(s => s.id === currentStation.id);
+      const next = STATIONS[(idx + 1) % STATIONS.length];
+      loadAndPlay(next);
+    }
+
+    function setVolume(val) {
+      audio.volume = parseFloat(val);
+    }
+
+    function renderStations() {
+      const query = document.getElementById("searchInput").value.toLowerCase().trim();
+      const grid = document.getElementById("radioGrid");
+
+      const filtered = STATIONS.filter(st => {
+        const matchesCat =
+          currentCategory === "Tümü" ||
+          (currentCategory === "Favoriler" && favorites.includes(st.id)) ||
+          st.category === currentCategory;
+
+        const matchesQuery =
+          st.name.toLowerCase().includes(query) ||
+          st.category.toLowerCase().includes(query);
+
+        return matchesCat && matchesQuery;
+      });
+
+      document.getElementById("countLabel").textContent = `${filtered.length} istasyon`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="empty-state">${
+          currentCategory === "Favoriler"
+            ? "Henüz favori radyo eklemedin. Kartların sağ üstündeki ♥ ikonuna dokunarak favorilerini buraya ekleyebilirsin."
+            : "Aramana uygun radyo istasyonu bulunamadı."
+        }</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered
+        .map(st => {
+          const isFav = favorites.includes(st.id);
+          const isCurrent = currentStation.id === st.id;
+          return `
+            <div class="radio-card ${isCurrent ? "active-station" : ""}" onclick='loadAndPlay(${JSON.stringify(st)})'>
+              <span class="rank-badge ${st.rank <= 3 ? "top3" : ""}">#${st.rank}</span>
+              <button class="fav-btn ${isFav ? "is-fav" : ""}" onclick="toggleFavorite(event, '${st.id}')" title="Favorilere Ekle">♥</button>
+              <div class="station-icon" style="background: ${st.bg};">
+                <span>${st.short}</span>
+                <small>${st.sub}</small>
+              </div>
+              <div class="station-name">${st.name}</div>
+              <div class="station-cat">${st.category}</div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    // Başlangıçta listeyi çiz
+    renderStations();
+  </script>
+</body>
+</html>
